@@ -77,6 +77,13 @@ Commands:
 
 `PLAN.md` holds the build plan, broken into stages (0 = setup … 8 = ShiftyPad import). Each stage ends with passing tests, a check by the owner, and a git commit, and we stop for review before starting the next stage. Don't start the next stage without the owner's go-ahead.
 
+## Publishing
+
+- The site is live at https://mtempty321.github.io/Nikke-OL-Simulator/ (repository `MTempty321/Nikke-OL-Simulator`, public). **Pushing `main` publishes**: `.github/workflows/deploy.yml` runs the tests, builds and deploys to GitHub Pages, and a failing test stops the deploy. Only push when the owner has okayed the change.
+- `examples/` (the owner's own units) is git-ignored and must never be committed. Keep tests self-contained (no imports from `examples/`).
+- Local-only branches, never push them: `private-history` (the full development history, which contains the unit files) and `old-site-backup` (the old single-file site that the repository used to hold).
+- `vite.config.ts` uses `base: './'`, so the build works under any sub-path.
+
 ## Architecture intent
 
 Keep these three layers separate:
