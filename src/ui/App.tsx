@@ -1,0 +1,348 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { PIECE_NAMES, PIECES, type PieceId } from '../data/rules.ts'
+import { type AppData, type Character, newCharacter, type PieceData } from './model.ts'
+import { PieceEditor } from './PieceEditor.tsx'
+import { PiecePlanCard, UnitSummary } from './Results.tsx'
+import { SettingsPanel } from './SettingsPanel.tsx'
+import { Simulator } from './Simulator.tsx'
+import { UnitGoalsCard } from './UnitGoalsCard.tsx'
+import { exportJson, loadData, parseImport, saveData } from './storage.ts'
+import { useAnalysis } from './useAnalysis.ts'
+import { LineTotalsCard } from './LineTotalsCard.tsx'
+import { InventoryCard } from './InventoryCard.tsx'
+import { makeSample, withoutSample } from './tour/sample.ts'
+import { SAMPLE_ID, TOUR_STEPS } from './tour/steps.ts'
+import { Tour } from './tour/Tour.tsx'
+import { TourLauncher } from './tour/TourLauncher.tsx'
+
+const STATUS_MARK: Record<string, string> = {
+  done: '✓',
+  ignored: '⊘',
+  impossible: '!',
+  noGoals: '',
+}
+
+export default function App() {
+  const [data, setData] = useState<AppData>(() => withoutSample(loadData(window.localStorage)))
+  const [pieceId, setPieceId] = useState<PieceId>('head')
+  const [showSettings, setShowSettings] = useState(false)
+  const [view, setView] = useState<'planner' | 'simulator'>('planner')
+  const [message, setMessage] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!saveData(window.localStorage, data)) setMessage("Your browser didn't allow saving. Use Export to keep a copy.")
+  }, [data])
+
+  const character = data.characters.find((c) => c.id === data.selectedId) ?? null
+  const analysis = useAnalysis(character, data.settings)
+
+  const updateCharacter = (c: Character) =>
+    setData((d) => ({
+      ...d,
+      characters: d.characters.map((x) => (x.id === c.id ? c : x)),
+    }))
+  const updatePiece = (p: PieceData) =>
+    character &&
+    updateCharacter({
+      ...character,
+      pieces: { ...character.pieces, [pieceId]: p },
+    })
+
+  const addCharacter = () => {
+    const name = window.prompt('Character name?')?.trim()
+    if (!name) return
+    const c = newCharacter(name)
+    setData((d) => ({
+      ...d,
+      characters: [...d.characters, c],
+      selectedId: c.id,
+    }))
+    setPieceId('head')
+  }
+  const renameCharacter = () => {
+    if (!character) return
+    const name = window.prompt('New name?', character.name)?.trim()
+    if (name) updateCharacter({ ...character, name })
+  }
+  const deleteCharacter = () => {
+    if (!character || !window.confirm(`Delete ${character.name}? This can't be undone (unless you exported a copy).`)) return
+    setData((d) => {
+      const characters = d.characters.filter((c) => c.id !== character.id)
+      return { ...d, characters, selectedId: characters[0]?.id ?? null }
+    })
+  }
+
+  const doExport = () => {
+    const blob = new Blob([exportJson(data)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `ol-gear-optimizer-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+  const doImport = async (file: File) => {
+    try {
+      const r = parseImport(await file.text())
+      if (r.kind === 'addCharacter') {
+        setData((d) => ({
+          ...d,
+          characters: [...d.characters, r.character],
+          selectedId: r.character.id,
+        }))
+        setMessage(`Added ${r.character.name}.`)
+      } else {
+        if (
+          data.characters.length > 0 &&
+          !window.confirm(`Replace your ${data.characters.length} saved character(s) with the ${r.data.characters.length} in this file?`)
+        )
+          return
+        setData(r.data)
+        setMessage(`Loaded ${r.data.characters.length} character(s).`)
+      }
+      setPieceId('head')
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Import failed.')
+    }
+  }
+
+  // ---------- Tutorial ----------
+  const [tourStep, setTourStep] = useState<number | null>(null)
+  const [beforeTour, setBeforeTour] = useState<string | null>(null)
+  /** Practice rolls made and kept/reverted during the tour (its Simulator steps wait for them). */
+  const [simEvents, setSimEvents] = useState({ rolls: 0, settled: 0 })
+  const sample = data.characters.find((c) => c.id === SAMPLE_ID) ?? null
+  const startTour = (at: number) => {
+    // A full tour starts from a fresh sample; a refresher reuses the sample if it's still there.
+    const fresh = at === 0 || !sample
+    setBeforeTour(data.selectedId === SAMPLE_ID ? null : data.selectedId)
+    setData((d) => ({
+      ...d,
+      characters: fresh ? [...d.characters.filter((c) => c.id !== SAMPLE_ID), makeSample()] : d.characters,
+      selectedId: SAMPLE_ID,
+    }))
+    setShowSettings(false)
+    setSimEvents({ rolls: 0, settled: 0 })
+    showStep(at)
+  }
+  /** Open step i, putting the page in the state it needs (sample selected, right piece and view). */
+  const showStep = useCallback((i: number) => {
+    const s = TOUR_STEPS[i]
+    if (!s) return
+    if (s.setup?.pieceId) setPieceId(s.setup.pieceId)
+    if (s.setup?.view) setView(s.setup.view)
+    setData((d) => (d.selectedId === SAMPLE_ID ? d : { ...d, selectedId: SAMPLE_ID }))
+    setTourStep(i)
+  }, [])
+  /** Finish or skip: the practice Rapi is always removed, and the character you had open comes back. */
+  const endTour = () => {
+    setTourStep(null)
+    setView('planner')
+    setData((d) => {
+      const characters = d.characters.filter((c) => c.id !== SAMPLE_ID)
+      const back = characters.some((c) => c.id === beforeTour) ? beforeTour : (characters[0]?.id ?? null)
+      return { ...d, characters, selectedId: back }
+    })
+  }
+  const tourNext = useCallback(() => tourStep !== null && showStep(Math.min(tourStep + 1, TOUR_STEPS.length - 1)), [tourStep, showStep])
+  const tourBack = useCallback(() => tourStep !== null && showStep(Math.max(tourStep - 1, 0)), [tourStep, showStep])
+
+  const pieceAnalysis = analysis.result?.pieces.find((x) => x.piece === pieceId)
+  const piecePlan = pieceAnalysis?.status === 'plan' ? pieceAnalysis.plan : undefined
+  const split = analysis.result?.split
+  // With character goals on, each piece's goals come from the split (null while it's being worked out).
+  const autoGoals = character?.unitGoals?.enabled ? (split?.status === 'ok' ? (split.best.goals[pieceId] ?? []) : null) : undefined
+  const simPiece =
+    character && autoGoals !== undefined ? { ...character.pieces[pieceId], goals: autoGoals ?? [] } : character?.pieces[pieceId]
+  const pieceStatus = (p: PieceId) => analysis.result?.pieces.find((x) => x.piece === p)?.status
+
+  return (
+    <div className="app">
+      <header className="top">
+        <h1>OL Gear Optimizer</h1>
+        <div className="actions">
+          <button onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings}>
+            {showSettings ? 'Hide account settings' : 'Account settings'}
+          </button>
+          <button onClick={doExport}>Export</button>
+          <button onClick={() => fileRef.current?.click()}>Import</button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void doImport(f)
+              e.target.value = ''
+            }}
+          />
+        </div>
+      </header>
+
+      {message && (
+        <div className="message" role="status">
+          {message}{' '}
+          <button className="link" onClick={() => setMessage(null)}>
+            dismiss
+          </button>
+        </div>
+      )}
+
+      {showSettings && <SettingsPanel settings={data.settings} onChange={(settings) => setData((d) => ({ ...d, settings }))} />}
+
+      <div className="layout">
+        <nav className="characters" aria-label="Characters">
+          <h2>Characters</h2>
+          <ul>
+            {data.characters.map((c) => (
+              <li key={c.id}>
+                <button
+                  data-id={c.id}
+                  className={c.id === data.selectedId ? 'char on' : 'char'}
+                  onClick={() => setData((d) => ({ ...d, selectedId: c.id }))}
+                >
+                  {c.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button className="primary" onClick={addCharacter}>
+            + Add character
+          </button>
+        </nav>
+
+        <main className="main">
+          {!character ? (
+            <section className="card intro">
+              <h2>Welcome</h2>
+              <p>Add a character to start. For each gear piece, enter its current Overload lines and the lines you want.</p>
+              <p>The plan tells you what to press next, what to lock, and how long it will take with your income.</p>
+              <p className="muted">
+                Set your Anomaly Interception clears per day and stock under Account settings. Everything is saved in this browser; use Export to keep a backup.
+              </p>
+            </section>
+          ) : (
+            <>
+              <div className="char-head">
+                <h2>{character.name}</h2>
+                <button className="link" onClick={renameCharacter}>
+                  rename
+                </button>
+                <button className="link danger" onClick={deleteCharacter}>
+                  delete
+                </button>
+              </div>
+              <div className="seg view-switch" role="tablist" aria-label="View">
+                <button
+                  role="tab"
+                  aria-selected={view === 'planner'}
+                  className={view === 'planner' ? 'on' : ''}
+                  onClick={() => setView('planner')}
+                >
+                  Planner
+                </button>
+                <button
+                  role="tab"
+                  aria-selected={view === 'simulator'}
+                  className={view === 'simulator' ? 'on' : ''}
+                  onClick={() => setView('simulator')}
+                >
+                  Simulator
+                </button>
+              </div>
+              {view === 'planner' && (
+                <div className="unit-row">
+                  <UnitGoalsCard
+                    character={character}
+                    split={split}
+                    busy={analysis.busy}
+                    onChange={(unitGoals) => updateCharacter({ ...character, unitGoals })}
+                    onPick={setPieceId}
+                    onNiceToHave={(niceToHave) => updateCharacter({ ...character, niceToHave })}
+                  />
+                  <div className="unit-side">
+                    {analysis.result ? (
+                      <UnitSummary analysis={analysis.result} busy={analysis.busy} onPick={(p) => setPieceId(p as PieceId)} />
+                    ) : (
+                      <section className="card muted">{analysis.busy ? 'Calculating the whole character…' : ''}</section>
+                    )}
+                    <LineTotalsCard character={character} />
+                  </div>
+                </div>
+              )}
+              <div className="tabs" role="tablist" aria-label="Gear piece">
+                {PIECES.map((p) => (
+                  <button
+                    key={p}
+                    role="tab"
+                    aria-selected={p === pieceId}
+                    className={p === pieceId ? 'tab on' : 'tab'}
+                    onClick={() => setPieceId(p)}
+                  >
+                    {PIECE_NAMES[p]} <span className="mark">{STATUS_MARK[pieceStatus(p) ?? ''] ?? ''}</span>
+                  </button>
+                ))}
+              </div>
+              {view === 'simulator' ? (
+                <Simulator
+                  key={character.id + pieceId}
+                  pieceName={PIECE_NAMES[pieceId]}
+                  piece={simPiece!}
+                  strategy={piecePlan?.strategy}
+                  strategyLabel={piecePlan?.label}
+                  optional={character.niceToHave}
+                  onLiveResult={(lines, locks) => updatePiece({ ...character.pieces[pieceId], lines, locks })}
+                  onEvent={(e) =>
+                    tourStep !== null &&
+                    setSimEvents((s) => (e === 'roll' ? { ...s, rolls: s.rolls + 1 } : { ...s, settled: s.settled + 1 }))
+                  }
+                />
+              ) : (
+                <div className="piece-grid">
+                  {/* Inventory sits under the piece editor: it's what you spend while rolling, and it fills the space beside the longer Recommendation. */}
+                  <div className="unit-side">
+                    <PieceEditor
+                      pieceName={PIECE_NAMES[pieceId]}
+                      piece={character.pieces[pieceId]}
+                      onChange={updatePiece}
+                      autoGoals={autoGoals}
+                    />
+                    <InventoryCard
+                      settings={data.settings}
+                      onChange={(settings) => setData((d) => ({ ...d, settings }))}
+                      analysis={analysis.result ?? undefined}
+                    />
+                  </div>
+                  <div className="results">
+                    {analysis.error && <section className="card warn">Calculation failed: {analysis.error}</section>}
+                    <PiecePlanCard
+                      analysis={pieceAnalysis}
+                      busy={analysis.busy}
+                      onSimulate={() => setView('simulator')}
+                      unitGoals={autoGoals !== undefined}
+                    />
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+      </div>
+
+      {tourStep === null ? (
+        <TourLauncher onStart={startTour} />
+      ) : (
+        <Tour
+          steps={TOUR_STEPS}
+          index={tourStep}
+          ctx={{ sample, selectedId: data.selectedId, pieceId, view, simRolls: simEvents.rolls, simSettled: simEvents.settled }}
+          onBack={tourBack}
+          onNext={tourNext}
+          onSkip={endTour}
+          onFinish={endTour}
+        />
+      )}
+    </div>
+  )
+}
