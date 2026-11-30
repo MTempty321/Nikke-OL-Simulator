@@ -15,7 +15,11 @@
   --phase-high: #6ea8ff;
   --phase-max: #ffd166;
   color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   font-size: 15px;
   line-height: 1.45;
 }
@@ -361,7 +365,6 @@ details {
   color: var(--muted);
 }
 
-
 /* ---------- Simulator ---------- */
 .seg {
   display: inline-flex;
@@ -681,7 +684,9 @@ details.help > summary {
   position: fixed;
   border: 2px solid var(--accent);
   border-radius: 10px;
-  box-shadow: 0 0 0 4px rgba(74, 124, 255, 0.25), 0 0 24px rgba(74, 124, 255, 0.45);
+  box-shadow:
+    0 0 0 4px rgba(74, 124, 255, 0.25),
+    0 0 24px rgba(74, 124, 255, 0.45);
   pointer-events: none;
   transition: all 0.25s ease;
 }
@@ -693,7 +698,9 @@ details.help > summary {
   padding: 14px 16px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   pointer-events: auto;
-  transition: top 0.25s ease, left 0.25s ease;
+  transition:
+    top 0.25s ease,
+    left 0.25s ease;
 }
 .tour-bubble h3 {
   margin: 2px 0 6px;
@@ -839,4 +846,97 @@ details.help > summary {
   flex-wrap: wrap;
   gap: 4px 16px;
   margin-top: 2px;
+}
+
+/* ---------- Focus list ---------- */
+.list-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.list-controls select {
+  flex: 1;
+  min-width: 0;
+}
+.char .badge {
+  margin-left: 6px;
+  padding: 0 6px;
+}
+.char .badge.target {
+  border: none;
+  padding: 0;
+}
+.badge.prio.high {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.badge.prio.medium {
+  border-color: var(--phase-mid);
+  color: var(--phase-mid);
+}
+.badge.prio.low {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+.focus {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.field.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.focus .chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+.focus .chip.on {
+  color: inherit;
+}
+.focus .chip button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 3px 10px;
+  font-size: 0.85rem;
+  border-radius: 999px;
+}
+.focus .chip .chip-x {
+  padding: 3px 8px 3px 0;
+  opacity: 0.7;
+}
+.focus .chip.on button {
+  color: #fff;
+}
+.new-tag {
+  display: inline-flex;
+  gap: 4px;
+}
+.new-tag input {
+  width: 190px;
+}
+.targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.focus .hint {
+  margin: 0;
 }

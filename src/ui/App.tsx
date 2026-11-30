@@ -8,6 +8,18 @@ import { SettingsPanel } from './SettingsPanel.tsx'
 import { Simulator } from './Simulator.tsx'
 import { UnitGoalsCard } from './UnitGoalsCard.tsx'
 import { exportJson, loadData, parseImport, saveData } from './storage.ts'
+import { FocusCard } from './FocusCard.tsx'
+import {
+  addTag,
+  allTags,
+  type ListFilter,
+  PRIORITY_LABEL,
+  removeTag,
+  setPriority,
+  setTarget,
+  toggleTag,
+  visibleCharacters,
+} from './focus.ts'
 import { useAnalysis } from './useAnalysis.ts'
 import { LineTotalsCard } from './LineTotalsCard.tsx'
 import { InventoryCard } from './InventoryCard.tsx'
@@ -30,6 +42,8 @@ export default function App() {
   const [showShiftyPad, setShowShiftyPad] = useState(false)
   const [view, setView] = useState<'planner' | 'simulator'>('planner')
   const [message, setMessage] = useState<string | null>(null)
+  const [listFilter, setListFilter] = useState<ListFilter>('all')
+  const [listSort, setListSort] = useState<'yours' | 'priority'>('yours')
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -158,6 +172,13 @@ export default function App() {
     character && autoGoals !== undefined ? { ...character.pieces[pieceId], goals: autoGoals ?? [] } : character?.pieces[pieceId]
   const pieceStatus = (p: PieceId) => analysis.result?.pieces.find((x) => x.piece === p)?.status
 
+  // ---------- Focus list ----------
+  const tags = allTags(data)
+  // A tag filter whose tag was deleted falls back to "All".
+  const filter: ListFilter = typeof listFilter === 'object' && !tags.includes(listFilter.tag) ? 'all' : listFilter
+  const shown = visibleCharacters(data.characters, filter, listSort)
+  const filterValue = typeof filter === 'object' ? `tag:${filter.tag}` : filter
+
   return (
     <div className="app">
       <header className="top">
@@ -211,8 +232,32 @@ export default function App() {
       <div className="layout">
         <nav className="characters" aria-label="Characters">
           <h2>Characters</h2>
+          {data.characters.length > 1 && (
+            <div className="list-controls">
+              <select
+                aria-label="Show"
+                value={filterValue}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setListFilter(v === 'all' || v === 'focus' ? v : { tag: v.slice(4) })
+                }}
+              >
+                <option value="all">All</option>
+                <option value="focus">Focus only</option>
+                {tags.map((t) => (
+                  <option key={t} value={`tag:${t}`}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Sort" value={listSort} onChange={(e) => setListSort(e.target.value as 'yours' | 'priority')}>
+                <option value="yours">Your order</option>
+                <option value="priority">By priority</option>
+              </select>
+            </div>
+          )}
           <ul>
-            {data.characters.map((c) => (
+            {shown.map((c) => (
               <li key={c.id}>
                 <button
                   data-id={c.id}
@@ -220,10 +265,21 @@ export default function App() {
                   onClick={() => setData((d) => ({ ...d, selectedId: c.id }))}
                 >
                   {c.name}
+                  {(c.targetFor?.length ?? 0) > 0 && (
+                    <span className="badge target" title={`Current target for ${c.targetFor!.join(', ')}`}>
+                      🎯
+                    </span>
+                  )}
+                  {c.priority && (
+                    <span className={`badge prio ${c.priority}`} title={`${PRIORITY_LABEL[c.priority]} priority`}>
+                      {PRIORITY_LABEL[c.priority][0]}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
           </ul>
+          {shown.length === 0 && data.characters.length > 0 && <p className="muted small">No characters match.</p>}
           <button className="primary" onClick={addCharacter}>
             + Add character
           </button>
@@ -251,6 +307,26 @@ export default function App() {
                   delete
                 </button>
               </div>
+              <FocusCard
+                character={character}
+                tags={tags}
+                targetOf={(t) => data.characters.find((c) => c.targetFor?.includes(t))}
+                onPriority={(p) => updateCharacter(setPriority(character, p))}
+                onToggleTag={(t) => updateCharacter(toggleTag(character, t))}
+                onTarget={(t, on) => setData((d) => ({ ...d, characters: setTarget(d.characters, character.id, t, on) }))}
+                onAddTag={(name) =>
+                  setData((d) => {
+                    const r = addTag(d, name)
+                    if (!r.tag) return r.data
+                    // A new tag goes straight onto the character you're looking at.
+                    const c = r.data.characters.find((x) => x.id === character.id)
+                    return c && !c.tags?.includes(r.tag)
+                      ? { ...r.data, characters: r.data.characters.map((x) => (x.id === c.id ? toggleTag(c, r.tag!) : x)) }
+                      : r.data
+                  })
+                }
+                onRemoveTag={(t) => setData((d) => removeTag(d, t))}
+              />
               <div className="seg view-switch" role="tablist" aria-label="View">
                 <button
                   role="tab"

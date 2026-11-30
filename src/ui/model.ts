@@ -27,7 +27,15 @@ export interface Character {
   unitGoals?: UnitGoals
   /** Nice-to-have effects (filler lines): kept when they show up, never locked or paid for. */
   niceToHave?: EffectId[]
+  /** How much the player cares about building her now; missing = not a focus. */
+  priority?: Priority
+  /** Groups she's built for: Raids, Campaign, PvP or the player's own ("Shotgun team"). */
+  tags?: string[]
+  /** Tags she's the Current target for (one character per tag; always a subset of `tags`). */
+  targetFor?: string[]
 }
+
+export type Priority = 'high' | 'medium' | 'low'
 
 export interface UnitGoals {
   enabled: boolean
@@ -44,6 +52,8 @@ export interface AppData {
   characters: Character[]
   selectedId: string | null
   settings: Settings
+  /** Tags the player made (the built-in ones aren't stored). */
+  customTags?: string[]
 }
 
 export const emptyGoal = (): GoalSlot => ({ effects: [], minTier: 11 })

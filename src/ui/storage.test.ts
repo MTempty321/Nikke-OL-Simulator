@@ -40,6 +40,21 @@ describe('save / load', () => {
     expect(r).toEqual({ kind: 'replace', data })
   })
 
+  it('keeps focus settings (priority, tags, Current target) and repairs damaged ones', () => {
+    const data = sampleData()
+    const crown = { ...data.characters[0], priority: 'high' as const, tags: ['Raids', 'Shotgun team'], targetFor: ['Raids'] }
+    const neon = { ...newCharacter('Neon'), tags: ['Raids'], targetFor: ['Raids', 'PvP'], priority: 'urgent' }
+    const store = memoryStore()
+    saveData(store, { ...data, characters: [crown, neon as never], customTags: ['Shotgun team', 'Raids'] })
+    const back = loadData(store)
+    expect(back.characters[0]).toEqual(crown)
+    // Neon: a second Raids target (Crown keeps it), PvP target without the tag, and a made-up priority are all dropped.
+    expect(back.characters[1].tags).toEqual(['Raids'])
+    expect(back.characters[1].targetFor).toBeUndefined()
+    expect(back.characters[1].priority).toBeUndefined()
+    expect(back.customTags).toEqual(['Shotgun team'])
+  })
+
   it('starts empty when nothing is saved or the save is damaged', () => {
     expect(loadData(memoryStore()).characters).toEqual([])
     expect(loadData(memoryStore({ [STORAGE_KEY]: '{not json' })).characters).toEqual([])

@@ -66,6 +66,7 @@ Commands:
 - `src/engine/analyze.ts`: `analyzeUnit()` produces everything the Planner shows for one character as plain data, using `recommend()` per piece, `planUnit()` and `timeline()`. An optional cache means an edit only re-simulates the changed piece.
 - `src/ui/` (the Planner):
   - `model.ts` holds the saved data shape (version 6).
+  - `focus.ts` + `FocusCard.tsx` (Stage 9): per-character priority (High/Medium/Low), tags (built-in Raids/Campaign/PvP plus the player's own in `AppData.customTags`) and Current target (`targetFor`: one character per tag, enforced in `setTarget` and again when loading). These fields are not part of the analysis input, so changing them never re-runs the calculation.
   - `storage.ts` saves to localStorage and handles Import, which accepts this app's exports, old v5 saves (`nikke_ol_optimizer_v5`) and `examples/*.json` unit files.
   - `engine.worker.ts` and `useAnalysis.ts` run `analyzeUnit` in a Web Worker: debounced, latest request wins, and a result is only shown for the character it was computed for.
   - The components are `PieceEditor`, `Results` (`PiecePlanCard`, `UnitSummary`), `SettingsPanel` and `Simulator`.
@@ -75,7 +76,7 @@ Commands:
 
 ## Work plan
 
-`PLAN.md` holds the build plan, broken into stages (0 = setup … 8 = ShiftyPad import). Each stage ends with passing tests, a check by the owner, and a git commit, and we stop for review before starting the next stage. Don't start the next stage without the owner's go-ahead.
+`PLAN.md` holds the build plan, broken into stages (0 = setup … 8 = ShiftyPad import, 9 = focus list and alerts). Each stage ends with passing tests, a check by the owner, and a git commit, and we stop for review before starting the next stage. Don't start the next stage without the owner's go-ahead.
 
 ## Publishing
 

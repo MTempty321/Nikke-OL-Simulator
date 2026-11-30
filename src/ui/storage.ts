@@ -9,6 +9,7 @@ import { MAX_TIER, PIECES, type PieceId } from '../data/rules.ts'
 import { MAX_ANOMALY_STAGE } from '../data/income.ts'
 import type { GoalSlot } from '../engine/goals.ts'
 import type { Line } from '../engine/roll.ts'
+import { BUILT_IN_TAGS } from './focus.ts'
 import {
   type AppData,
   type Character,
@@ -89,6 +90,29 @@ function cleanCharacter(x: unknown): Character | null {
       unitGoals: cleanUnitGoals(x.unitGoals),
     }),
     ...(Array.isArray(x.niceToHave) && { niceToHave: [...new Set(x.niceToHave.filter(isEffect))] }),
+    ...cleanFocus(x),
+  }
+}
+
+const cleanTags = (x: unknown): string[] =>
+  Array.isArray(x)
+    ? [
+        ...new Set(
+          x
+            .filter((t): t is string => typeof t === 'string')
+            .map((t) => t.trim())
+            .filter(Boolean),
+        ),
+      ]
+    : []
+
+function cleanFocus(x: Json): Pick<Character, 'priority' | 'tags' | 'targetFor'> {
+  const tags = cleanTags(x.tags)
+  const targetFor = cleanTags(x.targetFor).filter((t) => tags.includes(t))
+  return {
+    ...((x.priority === 'high' || x.priority === 'medium' || x.priority === 'low') && { priority: x.priority }),
+    ...(tags.length > 0 && { tags }),
+    ...(targetFor.length > 0 && { targetFor }),
   }
 }
 
@@ -122,11 +146,20 @@ function cleanSettings(x: unknown): Settings {
 function cleanData(x: Json): AppData {
   const characters = (Array.isArray(x.characters) ? x.characters : []).map(cleanCharacter).filter((c): c is Character => c !== null)
   const selectedId = characters.some((c) => c.id === x.selectedId) ? (x.selectedId as string) : (characters[0]?.id ?? null)
+  // A tag has one Current target: if a damaged save has two, the first one keeps it.
+  const taken = new Set<string>()
+  for (const c of characters) {
+    if (!c.targetFor) continue
+    c.targetFor = c.targetFor.filter((t) => !taken.has(t) && taken.add(t))
+    if (c.targetFor.length === 0) delete c.targetFor
+  }
+  const customTags = cleanTags(x.customTags).filter((t) => !BUILT_IN_TAGS.includes(t))
   return {
     version: SAVE_VERSION,
     characters,
     selectedId,
     settings: cleanSettings(x.settings),
+    ...(customTags.length > 0 && { customTags }),
   }
 }
 

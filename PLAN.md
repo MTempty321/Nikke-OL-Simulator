@@ -158,6 +158,14 @@ Built before Stage 7 at the owner's choice. Code: `src/ui/tour/` (`steps.ts` = t
 - Research first: open a public ShiftyPad share link in the browser and see what data requests the page makes. No code until we know it's possible.
 - If it is: a small server function that takes the share link, fetches the public profile, and maps it into our character format, with a preview before overwriting anything. Typing data in by hand will always keep working.
 
+## Stage 9: Focus list, priorities and "you can afford it" alerts (owner request, 2026-11-30)
+
+Resources are scarce, so players build one or two Nikkes at a time. The owner wants to mark which ones matter and have the tool watch the stock for them. Three steps, each checked by the owner:
+
+1. **Tags and priority on each character.** Priority: none (not a focus) / Low / Medium / High, plus **Current target**: one character per tag (setting another takes it off the old one). Tags: Raids, Campaign, PvP built in, plus the player's own (e.g. "Shotgun team", "Electric team"). The character list can be filtered by tag/focus and sorted by priority. Saved with the character (export, import and ShiftyPad re-import keep it).
+2. **Focus overview.** Focus characters in priority order (current targets first, then High, Medium, Low), each with modules and Custom Locks still needed, days to finish and the next step. Stock is shared out in that order. Only focus characters are calculated, and results are kept until something changes.
+3. **"You can afford it" alerts**, when the site opens or stock changes: a piece the stock can finish (on average, or even with bad luck = the 90% case), and a whole set the stock can finish on average. No alerts for a single re-roll (owner's call). No push notifications: it's a static site, so the check runs when the page is open.
+
 ## Owner feedback from the Stage 4 check (2026-11-27, Neon)
 - The owner entered Neon correctly, but found the UI a little unintuitive. Add a **first-time tutorial / guided walkthrough** (later stage, after Stage 6).
 - Real case for the Phase 11+ warning: Neon's Torso had Ammo Phase 11 (68.93%) on line 1 while its goal 3 was ATK only, so the plan would have rolled that line away. Setting Torso goal 3 to "ATK or Ammo" keeps it, and it's slightly cheaper (466 vs 479 modules). Stage 6 should spot this kind of thing automatically (`examples/neon-*.json`).
