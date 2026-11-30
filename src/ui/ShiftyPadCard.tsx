@@ -81,9 +81,9 @@ export function ShiftyPadCard({ characters, onImport }: Props) {
         </li>
         <li>
           On blablalink.com, signed in, open <strong>ShiftyPad → My Nikkes</strong> and pick the first Nikke. Click the bookmark: a small
-          box appears and adds her. Press <strong>Add all</strong> to let it go through all your Nikkes with the blue arrow (about 2–3
-          seconds each; "Stop" stops it), or move with the arrow yourself and press "Add this Nikke". Nikkes with no Overload gear are
-          skipped unless you untick that option.
+          box appears and adds her. Press <strong>Add all</strong> to let it go through all your Nikkes with the blue arrow (about 1–2
+          seconds each, a few minutes for a full list; "Stop" stops it), or move with the arrow yourself and press "Add this Nikke". Nikkes
+          with no Overload gear are skipped unless you untick that option.
         </li>
         <li>
           Press <strong>Copy for the optimizer</strong> in that box, then paste here:
