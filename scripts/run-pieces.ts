@@ -33,7 +33,9 @@ const settings: IncomeSettings = {
 }
 const planned: { id: string; goals: GoalSlot[]; state: PieceState; rec: Extract<Recommendation, { status: 'plan' }> }[] = []
 if (!file) {
-  console.error('Usage: npm run pieces -- examples/<file>.json [--level 600] [--modules N] [--shards N] [--locks N] [--attempts N] [--extra-modules N]')
+  console.error(
+    'Usage: npm run pieces -- examples/<file>.json [--level 600] [--modules N] [--shards N] [--locks N] [--attempts N] [--extra-modules N]',
+  )
   process.exit(1)
 }
 const unit = JSON.parse(readFileSync(file, 'utf8')) as { name: string; pieces: Partial<Record<string, PieceFile>> }
@@ -81,13 +83,17 @@ const income = dailyIncome(settings)
 const stock = stockOf(settings)
 console.log(`\n=== Whole unit, with your income and stock`)
 console.log(
-  `   Income: ${income.attempts} Anomaly Stage 9 clears/day = ${income.modules.toFixed(2)} Custom Modules + ${income.customLocks} Custom Locks a day` +
+  `   Income: ${income.attempts} Anomaly Stage ${income.stage} clears/day = ${income.modules.toFixed(2)} Custom Modules + ${income.customLocks} Custom Locks a day` +
     `  |  Stock: ${stock.modules.toFixed(1)} modules, ${stock.customLocks} Custom Locks`,
 )
-const fmtDays = (d: number) => (d === Infinity ? 'never (no income)' : d === 0 ? 'now (stock covers it)' : `~${Math.ceil(d)} day${Math.ceil(d) === 1 ? "" : "s"}`)
+const fmtDays = (d: number) =>
+  d === Infinity ? 'never (no income)' : d === 0 ? 'now (stock covers it)' : `~${Math.ceil(d)} day${Math.ceil(d) === 1 ? '' : 's'}`
 if (planned.length === 0) console.log('   Nothing left to roll.')
 else {
-  const plan = planUnit(planned.map((p) => p.rec), settings)
+  const plan = planUnit(
+    planned.map((p) => p.rec),
+    settings,
+  )
   const own = daysToAfford({ modules: totalAvg, customLocks: totalLocks }, settings)
   console.log(`   Each piece's own pick: ${totalAvg.toFixed(0)} modules + ${totalLocks.toFixed(0)} Custom Locks -> ${fmtDays(own.days)}`)
   console.log(

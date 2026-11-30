@@ -96,7 +96,7 @@ Engine cost model, per re-roll:
 
 ## 5. Currency income
 
-For now the model only uses **Anomaly Interception Stage 9**. ✅ These are in-game reward screens (2026-11-26).
+The player picks the **Anomaly Interception stage** they clear (Stage 9 by default). ✅ In-game reward screens: Stage 9 on 2026-11-26, Stages 1–8 on 2026-11-29 (owner).
 
 Each Stage 9 clear gives:
 | Reward | Amount | Chance |
@@ -119,7 +119,21 @@ Attempts per day depend on player level ✅ (owner): **3 below level 500, 4 at l
 | 5 | 7.02 | 30 |
 
 - Other sources (Special Interception, events, shop) aren't modeled yet. Leave room for a "modules per day from other sources" setting.
-- Earlier stages (4–8) have lower box chances and fewer shards (screenshot: Stage 4 has a 50% box and fewer shards). Add them as data later if players below Stage 9 matter.
+- All stages, per clear (the ×7 brown box of low-level fodder equipment is ignored). The box for Stage n is "Custom Module Random Box Lv. n":
+
+| Stage | Custom Locks | Shards | Box chance | Box contents (modules: chance) | Modules per clear |
+|---|---|---|---|---|---|
+| 1 | 2 | 20 | 38% | 1: 94.09%, 2: 5.91% | 0.602 |
+| 2 | 2 | 21 | 39% | 1: 90.9871%, 2: 9.0129% | 0.635 |
+| 3 | 4 | 28 | 49% | 1: 77.857%, 2: 22.143% | 0.879 |
+| 4 | 4 | 29 | 50% | 1: 75.926%, 2: 24.074% | 0.910 |
+| 5 | 4 | 30 | 51% | 1: 74.082%, 2: 25.918% | 0.942 |
+| 6 | 6 | 42 | 62% | 1: 72.75%, 2: 26.25%, 3: 1% | 1.215 |
+| 7 | 6 | 45 | 65% | 1: 70.0963%, 2: 28.9037%, 3: 1% | 1.301 |
+| 8 | 6 | 47 | 67% | 1: 70.0963%, 2: 28.9037%, 3: 1% ⚠️ same numbers as the Lv. 7 screen; re-check | 1.347 |
+| 9 | 6 | 50 | 69% | 1: 70.0963%, 2: 28.9037%, 3: 1% | 1.403 |
+
+- Strategies weigh Custom Locks against modules by the chosen stage's ratio (modules per clear ÷ Custom Locks per clear).
 - The old file assumed **1.5 modules/day** (`RPD`). Replace that with player level/attempts and stage settings, which give the numbers above, plus an optional manual override.
 
 ## 6. Strategy guidance (Prydwen re-roll guide, updated Nov 2025)

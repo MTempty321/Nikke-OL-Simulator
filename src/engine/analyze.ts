@@ -7,7 +7,16 @@ import type { LockKinds } from './cost.ts'
 import { EFFECTS, type EffectId } from '../data/effects.ts'
 import { type EstimateCache, type Split, splitUnitGoals, type UnitLineGoal } from './distribute.ts'
 import { assign, type GoalSlot } from './goals.ts'
-import { type DailyIncome, type DaysResult, dailyIncome, daysToAfford, type IncomeSettings, stockOf } from './income.ts'
+import { anomalyStage } from '../data/income.ts'
+import {
+  customLockValueInModules,
+  type DailyIncome,
+  type DaysResult,
+  dailyIncome,
+  daysToAfford,
+  type IncomeSettings,
+  stockOf,
+} from './income.ts'
 import { type Decision, describeStrategy, type PieceState, type Recommendation, recommend, type Strategy } from './optimize.ts'
 import type { Lines } from './roll.ts'
 import { planUnit, timeline } from './unit.ts'
@@ -142,15 +151,18 @@ export function analyzeUnit(inputIn: AnalyzeInput, cache?: RecommendCache, extra
     state: PieceState
     rec: Extract<Recommendation, { status: 'plan' }>
   }[] = []
+  // Custom Locks are weighed against modules by the income of the stage the player clears.
+  const clValue = customLockValueInModules(anomalyStage(input.income.stage))
   const pieces: PieceAnalysis[] = input.pieces.map((p): PieceAnalysis => {
     if (p.ignored) return { piece: p.piece, status: 'ignored' }
     const state: PieceState = { lines: p.lines, locks: p.locks }
     const optional = input.optionalEffects ?? []
-    const key = JSON.stringify([p.goals, state, input.allowCustomLocks, optional])
+    const key = JSON.stringify([p.goals, state, input.allowCustomLocks, optional, clValue])
     let rec = cache?.get(key)
     if (!rec) {
       rec = recommend(p.goals, state, {
         allowCustomLocks: input.allowCustomLocks,
+        customLockValue: clValue,
         optional,
       })
       cache?.set(key, rec)

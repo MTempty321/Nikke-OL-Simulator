@@ -236,7 +236,8 @@ export default function App() {
               <p>Add a character to start. For each gear piece, enter its current Overload lines and the lines you want.</p>
               <p>The plan tells you what to press next, what to lock, and how long it will take with your income.</p>
               <p className="muted">
-                Already on ShiftyPad? "ShiftyPad import" at the top brings your gear in. Set your Anomaly Interception clears per day and stock under Account settings. Everything is saved in this browser; use Export to keep a backup.
+                Already on ShiftyPad? "ShiftyPad import" at the top brings your gear in. Set your Anomaly Interception stage, clears per day
+                and stock under Account settings. Everything is saved in this browser; use Export to keep a backup.
               </p>
             </section>
           ) : (

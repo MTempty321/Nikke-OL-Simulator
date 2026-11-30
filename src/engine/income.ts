@@ -1,4 +1,4 @@
-import { type AnomalyStageRewards, ANOMALY_STAGE_9, SHARDS_PER_MODULE, attemptsPerDay } from '../data/income.ts'
+import { type AnomalyStageRewards, ANOMALY_STAGE_9, SHARDS_PER_MODULE, anomalyStage, attemptsPerDay } from '../data/income.ts'
 
 /** Expected Custom Modules per clear (shards + box), e.g. ≈ 1.403 for Stage 9. */
 export function expectedModulesPerClear(stage: AnomalyStageRewards = ANOMALY_STAGE_9): number {
@@ -23,6 +23,8 @@ export interface IncomeSettings {
   playerLevel: number
   /** Overrides the attempts implied by level (e.g. a player who skips some clears). */
   attemptsPerDayOverride?: number
+  /** The Anomaly Interception stage the player clears (1–9). Default 9. */
+  stage?: number
   /** Custom Modules per day from anything else (events, shop), on average. */
   extraModulesPerDay?: number
   /** Custom Locks per day from anything else. */
@@ -33,14 +35,16 @@ export interface IncomeSettings {
 
 export interface DailyIncome {
   attempts: number
+  stage: number
   modules: number
   customLocks: number
 }
 
-export function dailyIncome(settings: IncomeSettings, stage: AnomalyStageRewards = ANOMALY_STAGE_9): DailyIncome {
+export function dailyIncome(settings: IncomeSettings, stage: AnomalyStageRewards = anomalyStage(settings.stage)): DailyIncome {
   const attempts = settings.attemptsPerDayOverride ?? attemptsPerDay(settings.playerLevel)
   return {
     attempts,
+    stage: stage.stage,
     modules: attempts * expectedModulesPerClear(stage) + (settings.extraModulesPerDay ?? 0),
     customLocks: attempts * stage.customLocks + (settings.extraCustomLocksPerDay ?? 0),
   }

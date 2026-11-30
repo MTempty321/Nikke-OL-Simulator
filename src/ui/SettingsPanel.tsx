@@ -1,4 +1,5 @@
-import { attemptsPerDay } from '../data/income.ts'
+import { ANOMALY_STAGES, anomalyStage, attemptsPerDay } from '../data/income.ts'
+import { expectedModulesPerClear } from '../engine/income.ts'
 import type { Settings } from './model.ts'
 
 interface Props {
@@ -37,6 +38,12 @@ function NumberField({
 
 const CLEAR_CHOICES = [3, 4, 5]
 
+/** "Each clear: about 1.40 Custom Modules + 6 Custom Locks" for the chosen stage. */
+function stageHint(stage: number | undefined) {
+  const s = anomalyStage(stage)
+  return `Each clear: about ${expectedModulesPerClear(s).toFixed(2)} Custom Modules + ${s.customLocks} Custom Locks`
+}
+
 /** Daily clears, income and current stock. */
 export function SettingsPanel({ settings, onChange }: Props) {
   const inc = settings.income
@@ -47,6 +54,17 @@ export function SettingsPanel({ settings, onChange }: Props) {
     <section className="card settings" aria-label="Settings">
       <h3>Your account</h3>
       <div className="fields">
+        <label className="field">
+          <span>Anomaly Interception stage you clear</span>
+          <select value={anomalyStage(inc.stage).stage} onChange={(e) => setInc({ stage: Number(e.target.value) })}>
+            {ANOMALY_STAGES.map((s) => (
+              <option key={s.stage} value={s.stage}>
+                Stage {s.stage}
+              </option>
+            ))}
+          </select>
+          <small>{stageHint(inc.stage)}</small>
+        </label>
         <label className="field">
           <span>Anomaly Interception clears per day</span>
           <select
@@ -89,7 +107,6 @@ export function SettingsPanel({ settings, onChange }: Props) {
         />
         Allow plans that use Custom Locks
       </label>
-      <p className="hint">Income is based on clearing Anomaly Interception Stage 9.</p>
     </section>
   )
 }

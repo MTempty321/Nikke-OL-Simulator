@@ -257,7 +257,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     arrow: 'header.top .actions button:first-child',
     arrowSide: 'above',
     title: 'Account settings, Export and Import',
-    text: 'Set how many Anomaly Interception clears you get a day (3, 4 or 5) here: the days to finish are based on it. Everything is saved in this browser; use Export now and then to keep a backup file.',
+    text: 'Set the Anomaly Interception stage you clear and how many clears you get a day (3, 4 or 5) here: the days to finish are based on them. Everything is saved in this browser; use Export now and then to keep a backup file.',
   },
   {
     id: 'simulator-open',

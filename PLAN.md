@@ -165,7 +165,7 @@ Built before Stage 7 at the owner's choice. Code: `src/ui/tour/` (`steps.ts` = t
 
 ## Later / optional
 - CP contribution calculation (from the community spreadsheet). **On hold (owner, 2026-11-29):** CP has many large factors besides OL gear. Note for later: the ShiftyPad Nikke page the helper already reads shows the Nikke's POWER (CP) next to Rarity/Squad, so the helper could copy it too.
-- Other Anomaly Interception stages as income options. **Next (owner, 2026-11-29):** the owner will send a screenshot of each stage's rewards (Custom Locks, module shards, Custom Module Box chance and contents), like Stage 9 in `src/data/income.ts`.
+- Other Anomaly Interception stages as income options. **Built 2026-11-29, waiting for the owner's check:** Stages 1–8 from the owner's screenshots (MECHANICS.md §5), a "stage you clear" picker in Account settings (default 9) with each clear's income shown, saved in `settings.income.stage`. The Lv. 8 box odds screen matched Lv. 7 exactly; to re-check.
 
 ## How each stage is verified
 1. `npm test`: all automated tests pass (I run this every stage).

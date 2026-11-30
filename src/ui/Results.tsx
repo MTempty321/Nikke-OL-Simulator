@@ -150,9 +150,9 @@ export function UnitSummary({ analysis, busy, onPick }: { analysis: UnitAnalysis
       </ul>
       {analysis.fillers.length > 0 && <p className="small">Nice-to-have lines you have: {analysis.fillers.join(' · ')}</p>}
       <p className="muted small">
-        Income: {analysis.income.attempts} Anomaly Interception Stage 9 clears a day = {analysis.income.modules.toFixed(2)} Custom Modules +{' '}
-        {analysis.income.customLocks} Custom Locks. Stock used first: {analysis.stock.modules.toFixed(1)} modules,{' '}
-        {fmtNum(analysis.stock.customLocks)} Custom Locks.
+        Income: {analysis.income.attempts} Anomaly Interception Stage {analysis.income.stage} clears a day ={' '}
+        {analysis.income.modules.toFixed(2)} Custom Modules + {analysis.income.customLocks} Custom Locks. Stock used first:{' '}
+        {analysis.stock.modules.toFixed(1)} modules, {fmtNum(analysis.stock.customLocks)} Custom Locks.
       </p>
     </section>
   )

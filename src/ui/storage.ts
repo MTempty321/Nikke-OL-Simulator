@@ -6,6 +6,7 @@
  */
 import { EFFECT_IDS, type EffectId, tierFromValue } from '../data/effects.ts'
 import { MAX_TIER, PIECES, type PieceId } from '../data/rules.ts'
+import { MAX_ANOMALY_STAGE } from '../data/income.ts'
 import type { GoalSlot } from '../engine/goals.ts'
 import type { Line } from '../engine/roll.ts'
 import {
@@ -102,6 +103,10 @@ function cleanSettings(x: unknown): Settings {
     income: {
       playerLevel: num(inc.playerLevel) ?? d.income.playerLevel,
       attemptsPerDayOverride: num(inc.attemptsPerDayOverride),
+      stage:
+        Number.isInteger(inc.stage) && (inc.stage as number) >= 1 && (inc.stage as number) <= MAX_ANOMALY_STAGE
+          ? (inc.stage as number)
+          : undefined,
       extraModulesPerDay: num(inc.extraModulesPerDay),
       extraCustomLocksPerDay: num(inc.extraCustomLocksPerDay),
       stock: {

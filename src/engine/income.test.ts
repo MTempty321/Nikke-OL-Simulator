@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ANOMALY_STAGES, anomalyStage } from '../data/income.ts'
 import { customLockValueInModules, dailyIncome, daysToAfford, expectedModulesPerClear, stockOf } from './income'
 
 describe('income (MECHANICS.md §5)', () => {
@@ -20,6 +21,24 @@ describe('income (MECHANICS.md §5)', () => {
     expect(d.attempts).toBe(2)
     expect(d.modules).toBeCloseTo(2 * 1.403 + 1, 2)
     expect(d.customLocks).toBe(16)
+  })
+
+  it('every stage 1–9 from the in-game screens: box odds add up, income grows with the stage', () => {
+    for (const st of ANOMALY_STAGES) expect(st.boxContents.reduce((t, [, p]) => t + p, 0)).toBeCloseTo(1, 9)
+    expect(expectedModulesPerClear(anomalyStage(1))).toBeCloseTo(0.2 + 0.38 * 1.0591, 6)
+    expect(expectedModulesPerClear(anomalyStage(4))).toBeCloseTo(0.29 + 0.5 * 1.24074, 6)
+    expect(expectedModulesPerClear(anomalyStage(6))).toBeCloseTo(0.42 + 0.62 * 1.2825, 6)
+    const perClear = ANOMALY_STAGES.map((st) => expectedModulesPerClear(st))
+    perClear.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(perClear[i]))
+    expect(anomalyStage(undefined).stage).toBe(9)
+    expect(anomalyStage(12).stage).toBe(9)
+  })
+
+  it('daily income follows the chosen stage', () => {
+    const d = dailyIncome({ playerLevel: 600, stage: 1 })
+    expect(d).toMatchObject({ attempts: 5, stage: 1, customLocks: 10 })
+    expect(d.modules).toBeCloseTo(5 * (0.2 + 0.38 * 1.0591), 6)
+    expect(dailyIncome({ playerLevel: 600 }).stage).toBe(9)
   })
 
   it('shards count as 1/100 of a module', () => {

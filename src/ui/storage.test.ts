@@ -22,7 +22,7 @@ function sampleData() {
     ...d,
     characters: [c],
     selectedId: c.id,
-    settings: { ...d.settings, income: { playerLevel: 800, stock: { modules: 30, shards: 5068, customLocks: 449 } } },
+    settings: { ...d.settings, income: { playerLevel: 800, stage: 4, stock: { modules: 30, shards: 5068, customLocks: 449 } } },
   }
 }
 

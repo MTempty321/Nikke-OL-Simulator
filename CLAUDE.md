@@ -34,17 +34,17 @@ Commands:
 
 ## Code layout (as built so far)
 
-- `src/data/`: game rules as plain data. Each file names its source. `effects.ts` holds the 9 effects, appear rates and tier values; `rules.ts` the activation and tier odds and piece names; `costs.ts` the re-roll and lock prices; `income.ts` the Anomaly Interception Stage 9 rewards and attempts per level.
+- `src/data/`: game rules as plain data. Each file names its source. `effects.ts` holds the 9 effects, appear rates and tier values; `rules.ts` the activation and tier odds and piece names; `costs.ts` the re-roll and lock prices; `income.ts` the Anomaly Interception Stage 1–9 rewards (`ANOMALY_STAGES`, `anomalyStage()`; Stage 9 is the default) and attempts per level.
 - `src/engine/`: pure logic, no UI. `rng.ts` is the seeded random-number generator; `roll.ts` has `changeEffects` / `rerollValues`, which return the candidate result (keep or revert is the caller's choice) and enforce no duplicate effects plus the Sep-17 no-identical rule; `cost.ts` prices re-rolls, module locks and Custom Locks.
 - Rolling only needs to know *which* lines are locked (`LockedMask`). The lock material (`LockKind`) only affects cost.
 - `src/engine/goals.ts`: a piece has up to 3 `GoalSlot`s (acceptable effects + minimum Phase). `assign()` matches lines to goals, and `compareAssignment()` is the keep-or-revert rule: more goal effects, then more on lines 2–3, then more goals met, then higher Phases.
 - `src/engine/optimize.ts`: the recommendation engine for one piece.
   - A `Strategy` has 4 parts: lock policy (`none` / `line3` / `lowLines` / `all`), Phase timing (`end` / `immediate`), and the lock material for the effect phase and the value phase.
   - `decide()` gives a strategy's next roll from any state. `simulate()` plays a piece to the finish, keeping or reverting after every roll. `recommend()` runs every candidate strategy through seeded Monte Carlo, so results are the same for the same inputs.
-  - Strategies are ranked by modules + Custom Locks × `customLockValueInModules()` (the Stage 9 income ratio, ≈0.234). Results within 3% count as ties, and the simplest tie wins: fewest Custom Locks, then the `lowLines` policy, then `end` timing, then modules only.
+  - Strategies are ranked by modules + Custom Locks × `customLockValueInModules()` (the chosen stage's income ratio, ≈0.234 for Stage 9; `analyze.ts` passes it in). Results within 3% count as ties, and the simplest tie wins: fewest Custom Locks, then the `lowLines` policy, then `end` timing, then modules only.
   - It returns the next roll (`describeNext`) and the overall plan (`describePlan`) as plain text.
 - `src/engine/income.ts`:
-  - Stage 9 income per clear.
+  - Income per clear for the stage in `IncomeSettings.stage` (default 9).
   - `IncomeSettings`: player level, attempts override, extra income, and stock of modules, shards and Custom Locks.
   - `dailyIncome()` and `daysToAfford()`. Days are set by whichever currency runs out last, after stock is used.
 - `src/engine/unit.ts`:
