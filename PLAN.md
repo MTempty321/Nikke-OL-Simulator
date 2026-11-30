@@ -141,7 +141,17 @@ Built before Stage 7 at the owner's choice. Code: `src/ui/tour/` (`steps.ts` = t
   - A **shared server with a dummy account** that fetches other players' profiles (the ChimeBot/Enikk model) runs straight into (a) and (c). If they notice, the account gets banned and the import breaks for everyone. It also needs a hosted server holding a login session that expires.
   - A **"run it on your own page" helper** (a bookmarklet the player clicks while signed in to their own ShiftyPad, which copies their own gear for pasting into our app) is personal and low-volume, uses no shared account and no server. But it is still a third-party program reading the site, so it's a grey area under (c).
   - Fully clear of blablalink: manual entry (works now), or reading the player's own **in-game screenshots** in the browser (OCR). The second is more work and less exact.
-  - Waiting on the owner's choice.
+  - **Owner chose the own-page helper (2026-11-29).**
+- **Research findings (2026-11-29, owner signed in to their own account in the browser pane):**
+  - Each Nikke's ShiftyPad page (`/shiftyspad/nikke?nikke=<id>`) shows the name as its heading, then four "Change Equipment Effects" blocks in Head / Torso / Arms / Legs order. Each block has 3 lines of "Increased <effect>" + "%", and an empty line reads "Effect not obtained" in its own slot. Every % checked converts exactly with `tierFromValue()`.
+  - Rows with a black background are **Phase 15**, not locks. ShiftyPad does not show locks at all, so imported lines come in unlocked and the player ticks "Locked" by hand.
+  - The page's data calls (`GetUserCharacterDetails` etc.) work with the player's session, but character names live in files whose addresses are deliberately obfuscated (`obfuscatedPath`). Working around that would breach ToS (e)/(f), so **the helper only reads the visible page text**: no API calls, nothing unscrambled.
+  - Effect names seen: Increased Elemental Advantage Dmg / ATK / Max Ammunition Capacity / Hit Rate / Critical Rate / Critical Damage / Charge Damage / Charge Speed (DEF assumed "Increased DEF"). English site language only at first.
+- **Helper design (proposed):**
+  - A bookmarklet, dragged from the optimizer's Import area to the bookmarks bar.
+  - On a Nikke's page it reads the name and the 4 pieces and adds them to a small "collected" list. The list is kept in the tab, so the blue arrows can be used to collect several Nikkes.
+  - "Copy for the optimizer" puts them on the clipboard.
+  - In the optimizer, "Paste from ShiftyPad" shows a preview, then adds them as characters with their lines (no goals, no locks).
 - Research first: open a public ShiftyPad share link in the browser and see what data requests the page makes. No code until we know it's possible.
 - If it is: a small server function that takes the share link, fetches the public profile, and maps it into our character format, with a preview before overwriting anything. Typing data in by hand will always keep working.
 
