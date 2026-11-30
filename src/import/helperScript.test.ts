@@ -154,7 +154,7 @@ describe('ShiftyPad helper bookmark', () => {
     await vi.waitFor(() => expect(box().textContent).toContain('Back at the first Nikke: done.'), { timeout: 3000 })
     expect(stored()).toEqual(['Alpha', 'Charlie', 'Alpha (Squad B)'])
     expect(box().textContent).toContain('3 added, 1 skipped')
-    expect(box().textContent).toContain("ShiftyPad couldn't load Delta")
+    expect(box().textContent).toContain("No gear data for Delta (usually Nikkes you don't have yet)")
     expect(button('Add all')).toBeTruthy()
   })
 

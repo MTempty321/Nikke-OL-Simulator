@@ -143,7 +143,7 @@ export const HELPER_SOURCE = `(() => {
     const allBtn = box.querySelector('[data-role=all]');
     box.dataset.running = 'yes'; allBtn.textContent = 'Stop';
     const seen = new Set(), unread = []; let added = 0, skipped = 0, end = '';
-    // ShiftyPad itself sometimes can't load a Nikke ("Network Error"); she's noted and the run carries on.
+    // The list can include Nikkes the player doesn't have yet: their page shows "Network Error". They're noted and the run carries on.
     const failed = () => !!pageName() && /Network Error/.test(root().innerText);
     while (box.dataset.running) {
       let ok = await waitFor(() => loaded() || failed(), T.loadTimeout);
@@ -170,7 +170,7 @@ export const HELPER_SOURCE = `(() => {
       await sleep(T.poll * 2); // the old Nikke's gear clears a moment after the name changes
     }
     box.dataset.running = ''; allBtn.textContent = 'Add all';
-    const missed = unread.length ? ' ShiftyPad couldn\\'t load ' + unread.join(', ') + ': add them by hand in the optimizer, or try them again later.' : '';
+    const missed = unread.length ? ' No gear data for ' + unread.join(', ') + ' (usually Nikkes you don\\'t have yet), so they were left out.' : '';
     show((end || 'Stopped.') + ' ' + added + ' added, ' + skipped + ' skipped.' + missed + ' Press "Copy for the optimizer" when ready.');
   };
   if (!box.dataset.running) addCurrent();
