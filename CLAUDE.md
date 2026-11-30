@@ -107,7 +107,11 @@ Per-character recommended lines (nice to have, lower priority):
 
 Store recommendations as structured data (character, line priorities) with attribution. Don't copy guide text wholesale.
 
-## blablalink import (open question)
+## ShiftyPad import (built)
+
+The player imports from their own ShiftyPad with a bookmark helper (`src/import/helperScript.ts`) that only reads the visible text of a Nikke's page and copies it. They paste it into "ShiftyPad import" (`src/ui/ShiftyPadCard.tsx`), and `src/import/shiftypad.ts` parses it. No server, no shared account, no calls to blablalink's API, and never work around their obfuscated file paths (ToS (e)/(f); see PLAN.md Stage 8). ShiftyPad shows no locks, and it reads English pages only.
+
+## blablalink import (background research)
 
 Goal: pull a player's characters and gear from the official site https://www.blablalink.com/ so they don't have to type everything in by hand. The relevant page is **ShiftyPad** (https://www.blablalink.com/shiftyspad). The Discord bot ChimeBot shows that this can work without the user's login: the player sets ShiftyPad's "Show my Nikkes" privacy option to "Visible to All", then gives the bot their **ShiftyPad profile share link**, and the bot reads gear, OL lines, cube, dolls and skills from it. **How the bot fetches that data hasn't been investigated yet.** Before building anything, find out what endpoints the public share page calls, what the share link contains (a UID), rate limits, and the site's terms. Browser CORS rules will almost certainly block calling blablalink directly from the frontend, which is why this needs a backend. Never store users' credentials or tokens beyond what the import needs. Manual entry must always work without this feature.
 

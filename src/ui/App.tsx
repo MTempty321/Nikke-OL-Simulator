@@ -3,6 +3,7 @@ import { PIECE_NAMES, PIECES, type PieceId } from '../data/rules.ts'
 import { type AppData, type Character, newCharacter, type PieceData } from './model.ts'
 import { PieceEditor } from './PieceEditor.tsx'
 import { PiecePlanCard, UnitSummary } from './Results.tsx'
+import { ShiftyPadCard } from './ShiftyPadCard.tsx'
 import { SettingsPanel } from './SettingsPanel.tsx'
 import { Simulator } from './Simulator.tsx'
 import { UnitGoalsCard } from './UnitGoalsCard.tsx'
@@ -26,6 +27,7 @@ export default function App() {
   const [data, setData] = useState<AppData>(() => withoutSample(loadData(window.localStorage)))
   const [pieceId, setPieceId] = useState<PieceId>('head')
   const [showSettings, setShowSettings] = useState(false)
+  const [showShiftyPad, setShowShiftyPad] = useState(false)
   const [view, setView] = useState<'planner' | 'simulator'>('planner')
   const [message, setMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -166,6 +168,9 @@ export default function App() {
           </button>
           <button onClick={doExport}>Export</button>
           <button onClick={() => fileRef.current?.click()}>Import</button>
+          <button onClick={() => setShowShiftyPad((s) => !s)} aria-expanded={showShiftyPad}>
+            {showShiftyPad ? 'Hide ShiftyPad import' : 'ShiftyPad import'}
+          </button>
           <input
             ref={fileRef}
             type="file"
@@ -187,6 +192,18 @@ export default function App() {
             dismiss
           </button>
         </div>
+      )}
+
+      {showShiftyPad && (
+        <ShiftyPadCard
+          characters={data.characters}
+          onImport={(characters, openId, summary) => {
+            setData((d) => ({ ...d, characters, selectedId: openId ?? d.selectedId }))
+            setView('planner')
+            setMessage(summary)
+            setShowShiftyPad(false)
+          }}
+        />
       )}
 
       {showSettings && <SettingsPanel settings={data.settings} onChange={(settings) => setData((d) => ({ ...d, settings }))} />}
@@ -219,7 +236,7 @@ export default function App() {
               <p>Add a character to start. For each gear piece, enter its current Overload lines and the lines you want.</p>
               <p>The plan tells you what to press next, what to lock, and how long it will take with your income.</p>
               <p className="muted">
-                Set your Anomaly Interception clears per day and stock under Account settings. Everything is saved in this browser; use Export to keep a backup.
+                Already on ShiftyPad? "ShiftyPad import" at the top brings your gear in. Set your Anomaly Interception clears per day and stock under Account settings. Everything is saved in this browser; use Export to keep a backup.
               </p>
             </section>
           ) : (

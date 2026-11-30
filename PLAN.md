@@ -147,7 +147,8 @@ Built before Stage 7 at the owner's choice. Code: `src/ui/tour/` (`steps.ts` = t
   - Rows with a black background are **Phase 15**, not locks. ShiftyPad does not show locks at all, so imported lines come in unlocked and the player ticks "Locked" by hand.
   - The page's data calls (`GetUserCharacterDetails` etc.) work with the player's session, but character names live in files whose addresses are deliberately obfuscated (`obfuscatedPath`). Working around that would breach ToS (e)/(f), so **the helper only reads the visible page text**: no API calls, nothing unscrambled.
   - Effect names seen: Increased Elemental Advantage Dmg / ATK / Max Ammunition Capacity / Hit Rate / Critical Rate / Critical Damage / Charge Damage / Charge Speed (DEF assumed "Increased DEF"). English site language only at first.
-- **Helper design (proposed):**
+- **Built 2026-11-29 (waiting for the owner's check):** `src/import/helperScript.ts` (the bookmark: plain JS in a string, reads only the visible page text, keeps the collected list in the tab's sessionStorage, copies with the classic copy command first because blablalink blocks the newer clipboard API, with a select-and-Ctrl+C fallback), `src/import/shiftypad.ts` (parses what was copied), `src/ui/shiftypadImport.ts` (same name = update lines and keep goals, a lock is kept only if the same effect is still on that line), `src/ui/ShiftyPadCard.tsx` ("ShiftyPad import" button in the header). Tested end to end on the owner's Nayuta and Helm pages: the optimizer's Line totals matched ShiftyPad's own totals exactly.
+- **Helper design:**
   - A bookmarklet, dragged from the optimizer's Import area to the bookmarks bar.
   - On a Nikke's page it reads the name and the 4 pieces and adds them to a small "collected" list. The list is kept in the tab, so the blue arrows can be used to collect several Nikkes.
   - "Copy for the optimizer" puts them on the clipboard.

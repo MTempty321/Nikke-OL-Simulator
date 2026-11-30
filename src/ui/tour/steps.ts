@@ -311,7 +311,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     kind: 'look',
     final: true,
     title: "You're all set!",
-    text: 'Add your own characters with "+ Add character" and start entering their lines. Finishing removes the practice Rapi. Reopen this tour any time with the ? button in the bottom-right corner, either the full tour or a refresher on one part.',
+    text: 'Add your own characters with "+ Add character" and start entering their lines, or bring them in from your ShiftyPad with "ShiftyPad import" at the top. Finishing removes the practice Rapi. Reopen this tour any time with the ? button in the bottom-right corner, either the full tour or a refresher on one part.',
   },
 ]
 

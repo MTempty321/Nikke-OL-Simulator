@@ -792,3 +792,51 @@ details.help > summary {
   color: var(--danger);
   font-weight: 600;
 }
+
+/* ShiftyPad import */
+.shiftypad {
+  margin-bottom: 16px;
+}
+.shiftypad .steps {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.shiftypad .steps li {
+  margin-bottom: 6px;
+}
+.bookmarklet {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: grab;
+}
+.shiftypad textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+}
+.sp-preview {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+.sp-preview li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sp-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 2px;
+}
