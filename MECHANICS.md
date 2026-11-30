@@ -130,9 +130,10 @@ Attempts per day depend on player level ✅ (owner): **3 below level 500, 4 at l
 | 5 | 4 | 30 | 51% | 1: 74.082%, 2: 25.918% | 0.942 |
 | 6 | 6 | 42 | 62% | 1: 72.75%, 2: 26.25%, 3: 1% | 1.215 |
 | 7 | 6 | 45 | 65% | 1: 70.0963%, 2: 28.9037%, 3: 1% | 1.301 |
-| 8 | 6 | 47 | 67% | 1: 70.0963%, 2: 28.9037%, 3: 1% ⚠️ same numbers as the Lv. 7 screen; re-check | 1.347 |
+| 8 | 6 | 47 | 67% | 1: 70.0963%, 2: 28.9037%, 3: 1% | 1.347 |
 | 9 | 6 | 50 | 69% | 1: 70.0963%, 2: 28.9037%, 3: 1% | 1.403 |
 
+- Stages 7–9 give almost the same rewards, and the Lv. 7–9 boxes have identical odds (owner confirmed 2026-11-29): for a long time Stages 8–9 were mostly bragging rights.
 - Strategies weigh Custom Locks against modules by the chosen stage's ratio (modules per clear ÷ Custom Locks per clear).
 - The old file assumed **1.5 modules/day** (`RPD`). Replace that with player level/attempts and stage settings, which give the numbers above, plus an optional manual override.
 

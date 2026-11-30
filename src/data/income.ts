@@ -35,7 +35,7 @@ export const ANOMALY_STAGES: readonly AnomalyStageRewards[] = [
   { stage: 5, customLocks: 4, moduleShards: 30, boxChance: 0.51, boxContents: box2(0.25918) },
   { stage: 6, customLocks: 6, moduleShards: 42, boxChance: 0.62, boxContents: box3(0.2625) },
   { stage: 7, customLocks: 6, moduleShards: 45, boxChance: 0.65, boxContents: box3(0.289037) },
-  // The owner's Lv. 8 odds screen showed the same numbers as Lv. 7 (and Stage 9); re-check if in doubt.
+  // Lv. 7, 8 and 9 boxes have the same odds (owner confirmed 2026-11-29); Stages 7–9 differ only a little.
   { stage: 8, customLocks: 6, moduleShards: 47, boxChance: 0.67, boxContents: box3(0.289037) },
   { stage: 9, customLocks: 6, moduleShards: 50, boxChance: 0.69, boxContents: box3(0.289037) },
 ]
