@@ -11,10 +11,15 @@ import type { Line } from '../engine/roll.ts'
 
 export const HELPER_FORMAT = 'ol-gear-shiftypad'
 
+/** What's in a gear slot: Overload gear, other (lower-tier) gear, or nothing. */
+export type GearKind = 'overload' | 'other' | 'none'
+
 /** One Nikke as the helper copies it: her name and the raw text of each equipment block. */
 export interface HelperNikke {
   name: string
   blocks: string[]
+  /** Per slot, from the icon's fade colour. Missing in older copies: then every piece counts as Overload. */
+  gear?: GearKind[]
 }
 
 export interface HelperPayload {
@@ -28,6 +33,7 @@ export type PieceLines = [Line | null, Line | null, Line | null]
 export interface ReadNikke {
   name: string
   pieces: Record<PieceId, PieceLines>
+  gear: Record<PieceId, GearKind>
   /** Anything that couldn't be read; the Nikke is still usable, those lines are left empty. */
   problems: string[]
 }
@@ -101,15 +107,21 @@ export function readHelperPayload(text: string): ReadNikke[] {
     .map((n) => {
       const problems: string[] = []
       if (n.blocks.length !== 4) problems.push(`found ${n.blocks.length} equipment blocks instead of 4; only the first 4 are used`)
+      const gear = Object.fromEntries(
+        PIECES.map((piece, i) => {
+          const g = Array.isArray(n.gear) ? n.gear[i] : undefined
+          return [piece, g === 'other' || g === 'none' ? g : 'overload']
+        }),
+      ) as Record<PieceId, GearKind>
       const pieces = Object.fromEntries(
         PIECES.map((piece, i) => {
           const block = n.blocks[i]
-          if (typeof block !== 'string') return [piece, [null, null, null]]
+          if (typeof block !== 'string' || gear[piece] !== 'overload') return [piece, [null, null, null]]
           const r = readBlock(block, PIECE_LABEL[piece])
           problems.push(...r.problems)
           return [piece, r.lines]
         }),
       ) as Record<PieceId, PieceLines>
-      return { name: n.name.trim() || 'Unnamed Nikke', pieces, problems }
+      return { name: n.name.trim() || 'Unnamed Nikke', pieces, gear, problems }
     })
 }

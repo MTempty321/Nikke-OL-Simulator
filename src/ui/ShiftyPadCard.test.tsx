@@ -20,6 +20,7 @@ const pasted = JSON.stringify({
       block('Increased Hit Rate', '11.81%', 'Effect not obtained', 'Effect not obtained'),
       block('Increased DEF', '9.00%', 'Effect not obtained', 'Effect not obtained'),
     ],
+    gear: ['overload', 'other', 'overload', 'overload'],
   })),
 })
 
@@ -38,6 +39,7 @@ describe('ShiftyPadCard', () => {
     expect(screen.getByText('new character')).toBeTruthy()
     expect(screen.getByText('updates your existing character (goals kept)')).toBeTruthy()
     expect(screen.getAllByText('Head: ATK 9 · Elem 15 · –')).toHaveLength(2)
+    expect(screen.getAllByText('Torso: not Overload gear yet (left out)')).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 and update 1 characters' }))
     const [chars, openId, summary] = onImport.mock.calls[0]
     expect(chars.map((c) => c.name)).toEqual(['Beta', 'Alpha'])

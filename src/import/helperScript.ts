@@ -20,9 +20,28 @@ export const HELPER_SOURCE = `(() => {
     const lines = text.split('\\n').map((s) => s.trim()).filter(Boolean);
     const r = lines.indexOf('Rarity');
     const name = r > 0 ? lines[r - 1] : '';
-    // Only each block's own text: stop at the "Collapse" button after the last piece.
-    const blocks = text.split('Change Equipment Effects').slice(1).map((s) => s.split('\\nCollapse')[0].slice(0, 600));
     if (!name) return { err: "Couldn't find the Nikke's name. Wait for the page to finish loading, then try again (the site must be in English)." };
+    // The 4 equipment slots, in Head / Torso / Arms / Legs order. Overload gear has a pink fade at the
+    // bottom of its icon (other gear's is orange); an empty slot just says "No Equipment".
+    const slots = [...document.querySelectorAll('.nikkes-detail-equips')];
+    if (slots.length === 4) {
+      const blocks = [], gear = [];
+      for (const s of slots) {
+        const t = s.innerText;
+        const at = t.indexOf('Change Equipment Effects');
+        if (at < 0) {
+          if (!/No Equipment/.test(t)) return { err: "Couldn't read the gear pieces. Wait for the page to finish loading, then try again." };
+          blocks.push(''); gear.push('none'); continue;
+        }
+        const fades = [s, ...s.querySelectorAll('*')].map((e) => e.style.backgroundImage || getComputedStyle(e).backgroundImage).filter((b) => b && b.indexOf('gradient') >= 0);
+        const pink = fades.some((b) => /255,\\s*42,\\s*118/.test(b));
+        blocks.push(t.slice(at + 'Change Equipment Effects'.length, at + 600));
+        gear.push(pink || !fades.length ? 'overload' : 'other');
+      }
+      return { nikke: { name, blocks, gear } };
+    }
+    // Fallback if the page layout changes: the text alone, stopping at the "Collapse" button after the last piece.
+    const blocks = text.split('Change Equipment Effects').slice(1).map((s) => s.split('\\nCollapse')[0].slice(0, 600));
     if (blocks.length !== 4) return { err: "Couldn't find all 4 gear pieces. Open the Equipment tab, then try again." };
     return { nikke: { name, blocks } };
   };

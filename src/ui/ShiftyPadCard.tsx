@@ -105,7 +105,12 @@ export function ShiftyPadCard({ characters, onImport }: Props) {
                 <div className="small sp-lines">
                   {PIECES.map((p) => (
                     <span key={p}>
-                      {PIECE_NAMES[p]}: {linesText(nikke.pieces[p])}
+                      {PIECE_NAMES[p]}:{' '}
+                      {nikke.gear[p] === 'overload'
+                        ? linesText(nikke.pieces[p])
+                        : nikke.gear[p] === 'other'
+                          ? 'not Overload gear yet (left out)'
+                          : 'nothing equipped (left out)'}
                     </span>
                   ))}
                 </div>

@@ -58,6 +58,21 @@ describe('ShiftyPad helper text', () => {
     expect(n.pieces.legs).toEqual([null, null, null])
   })
 
+  it('leaves pieces that are not Overload gear, or not equipped, empty without complaining', () => {
+    const [n] = readHelperPayload(
+      JSON.stringify({
+        format: HELPER_FORMAT,
+        version: 1,
+        nikkes: [{ name: 'Mixed', blocks: [HEAD, '', TORSO, LEGS], gear: ['overload', 'none', 'other', 'overload'] }],
+      }),
+    )
+    expect(n.gear).toEqual({ head: 'overload', torso: 'none', arms: 'other', legs: 'overload' })
+    expect(n.pieces.torso).toEqual([null, null, null])
+    expect(n.pieces.arms).toEqual([null, null, null])
+    expect(n.pieces.legs[1]).toEqual({ effect: 'charge_spd', tier: 10 })
+    expect(n.problems).toEqual([])
+  })
+
   it('rejects anything that is not helper output', () => {
     expect(() => readHelperPayload('hello')).toThrow(/ShiftyPad helper/)
     expect(() => readHelperPayload('{"format":"other"}')).toThrow(/ShiftyPad helper/)
@@ -93,5 +108,27 @@ describe('applying an import', () => {
     expect(c.pieces.head.locks).toEqual(['module', 'module', null]) // same effects on lines 1 and 2
     expect(c.pieces.torso.locks).toEqual([null, null, null]) // line 2 is Elem now, not ATK
     expect(c.pieces.head.goals[0]).toEqual({ effects: ['elem'], minTier: 11 })
+  })
+
+  it('leaves out pieces that are not Overload gear, and keeps the choice for Overload ones', () => {
+    const mixed = () =>
+      readHelperPayload(
+        JSON.stringify({
+          format: HELPER_FORMAT,
+          version: 1,
+          nikkes: [{ name: 'Mixed', blocks: [HEAD, '', TORSO, LEGS], gear: ['overload', 'none', 'other', 'overload'] }],
+        }),
+      )
+    const [c] = applyImport([], planImport([], mixed()))
+    expect([c.pieces.head.ignored, c.pieces.torso.ignored, c.pieces.arms.ignored, c.pieces.legs.ignored]).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ])
+    const old = newCharacter('Mixed')
+    old.pieces.legs.ignored = true
+    const [u] = applyImport([old], planImport([old], mixed()))
+    expect([u.pieces.head.ignored, u.pieces.torso.ignored, u.pieces.arms.ignored, u.pieces.legs.ignored]).toEqual([false, true, true, true])
   })
 })

@@ -109,7 +109,7 @@ Store recommendations as structured data (character, line priorities) with attri
 
 ## ShiftyPad import (built)
 
-The player imports from their own ShiftyPad with a bookmark helper (`src/import/helperScript.ts`) that only reads the visible text of a Nikke's page and copies it. They paste it into "ShiftyPad import" (`src/ui/ShiftyPadCard.tsx`), and `src/import/shiftypad.ts` parses it. No server, no shared account, no calls to blablalink's API, and never work around their obfuscated file paths (ToS (e)/(f); see PLAN.md Stage 8). ShiftyPad shows no locks, and it reads English pages only.
+The player imports from their own ShiftyPad with a bookmark helper (`src/import/helperScript.ts`) that only reads the visible text of a Nikke's page and copies it. They paste it into "ShiftyPad import" (`src/ui/ShiftyPadCard.tsx`), and `src/import/shiftypad.ts` parses it. No server, no shared account, no calls to blablalink's API, and never work around their obfuscated file paths (ToS (e)/(f); see PLAN.md Stage 8). ShiftyPad shows no locks, and it reads English pages only. Each slot (`.nikkes-detail-equips`, Head/Torso/Arms/Legs order) is tagged `overload` (pink icon fade, rgb(255, 42, 118)), `other` (any other fade, e.g. orange for lower tiers) or `none` ("No Equipment"); non-Overload and empty pieces are imported with "Leave this piece out" ticked.
 
 ## blablalink import (background research)
 

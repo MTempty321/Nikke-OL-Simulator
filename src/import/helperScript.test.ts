@@ -67,6 +67,39 @@ describe('ShiftyPad helper bookmark', () => {
     expect(box().textContent).toContain('2 collected: First, Second')
   })
 
+  it('tells Overload gear, other gear and empty slots apart by the icon fade', () => {
+    window.history.pushState({}, '', '/shiftyspad/nikke?nikke=2')
+    const page = document.createElement('div')
+    page.innerHTML = '<p>Slot Test</p>\n<p>Rarity</p>\n<div class="nikkes-equip-list"><div>Totals</div></div>'
+    const list = page.querySelector('.nikkes-equip-list')!
+    const slot = (inner: string, fade?: string) => {
+      const s = document.createElement('div')
+      s.className = 'nikkes-detail-equips'
+      if (fade) {
+        const icon = document.createElement('div')
+        icon.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0) 80%, ${fade} 100%)`
+        s.append(icon)
+      }
+      s.append(inner)
+      list.append(s)
+    }
+    const pink = 'rgb(255, 42, 118)'
+    slot(block(['Increased ATK', '10.40%', 'Effect not obtained', 'Effect not obtained']), pink)
+    slot('No Equipment\nNo Equipment')
+    slot(block(['Effect not obtained', 'Effect not obtained', 'Effect not obtained']), 'rgb(255, 137, 0)')
+    slot(block(['Increased DEF', '9.00%', 'Effect not obtained', 'Effect not obtained']), pink)
+    document.body.append(page)
+    run()
+    expect(box().textContent).toContain('Slot Test added')
+    const [n] = readHelperPayload(
+      JSON.stringify({ format: HELPER_FORMAT, version: 1, nikkes: JSON.parse(sessionStorage.getItem('ol-gear-helper')!) }),
+    )
+    expect(n.gear).toEqual({ head: 'overload', torso: 'none', arms: 'other', legs: 'overload' })
+    expect(n.pieces.head[0]).toEqual({ effect: 'atk', tier: 9 })
+    expect(n.pieces.legs[0]).toEqual({ effect: 'def', tier: 7 })
+    expect(n.problems).toEqual([])
+  })
+
   it('says what to do when it is not on a Nikke page', () => {
     window.history.pushState({}, '', '/shiftyspad')
     run()
