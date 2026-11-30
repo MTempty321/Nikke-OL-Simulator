@@ -12,7 +12,9 @@ import { FocusCard } from './FocusCard.tsx'
 import {
   addTag,
   allTags,
+  LIST_SORTS,
   type ListFilter,
+  type ListSort,
   PRIORITY_LABEL,
   removeTag,
   setPriority,
@@ -35,6 +37,24 @@ const STATUS_MARK: Record<string, string> = {
   noGoals: '',
 }
 
+/** The list's sort is remembered in this browser (A–Z if nothing was saved or storage is blocked). */
+const SORT_KEY = 'ol-gear-list-sort'
+function loadListSort(): ListSort {
+  try {
+    const s = window.localStorage.getItem(SORT_KEY)
+    return LIST_SORTS.find((x) => x === s) ?? 'name'
+  } catch {
+    return 'name'
+  }
+}
+function saveListSort(s: ListSort) {
+  try {
+    window.localStorage.setItem(SORT_KEY, s)
+  } catch {
+    // Not saved; the list still sorts.
+  }
+}
+
 export default function App() {
   const [data, setData] = useState<AppData>(() => withoutSample(loadData(window.localStorage)))
   const [pieceId, setPieceId] = useState<PieceId>('head')
@@ -43,7 +63,7 @@ export default function App() {
   const [view, setView] = useState<'planner' | 'simulator'>('planner')
   const [message, setMessage] = useState<string | null>(null)
   const [listFilter, setListFilter] = useState<ListFilter>('all')
-  const [listSort, setListSort] = useState<'yours' | 'priority'>('yours')
+  const [listSort, setListSort] = useState<ListSort>(loadListSort)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -250,9 +270,18 @@ export default function App() {
                   </option>
                 ))}
               </select>
-              <select aria-label="Sort" value={listSort} onChange={(e) => setListSort(e.target.value as 'yours' | 'priority')}>
-                <option value="yours">Your order</option>
+              <select
+                aria-label="Sort"
+                value={listSort}
+                onChange={(e) => {
+                  const s = e.target.value as ListSort
+                  setListSort(s)
+                  saveListSort(s)
+                }}
+              >
+                <option value="name">A–Z</option>
                 <option value="priority">By priority</option>
+                <option value="added">Order added</option>
               </select>
             </div>
           )}

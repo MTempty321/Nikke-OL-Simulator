@@ -98,15 +98,20 @@ export function matchesFilter(c: Character, f: ListFilter): boolean {
   return c.tags?.includes(f.tag) ?? false
 }
 
+/** 'name' = A–Z (the default), 'priority' = focus groups then A–Z, 'added' = the order they were added/imported. */
+export type ListSort = 'name' | 'priority' | 'added'
+export const LIST_SORTS: readonly ListSort[] = ['name', 'priority', 'added']
+
+/** A–Z ignoring letter case and accents, with numbers in number order. */
+export const byName = (a: Character, b: Character) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true })
+
 /**
  * The character list to show. 'priority' puts Current targets first, then High, Medium, Low and the
- * rest, keeping the player's own order inside each group.
+ * rest, A–Z inside each group.
  */
-export function visibleCharacters(characters: readonly Character[], filter: ListFilter, sort: 'yours' | 'priority'): Character[] {
+export function visibleCharacters(characters: readonly Character[], filter: ListFilter, sort: ListSort): Character[] {
   const list = characters.filter((c) => matchesFilter(c, filter))
-  if (sort === 'yours') return list
-  return list
-    .map((c, i) => ({ c, i }))
-    .sort((a, b) => focusRank(a.c) - focusRank(b.c) || a.i - b.i)
-    .map(({ c }) => c)
+  if (sort === 'added') return list
+  if (sort === 'name') return list.sort(byName)
+  return list.sort((a, b) => focusRank(a) - focusRank(b) || byName(a, b))
 }

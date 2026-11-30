@@ -60,6 +60,11 @@ describe('focus list', () => {
     expect(removeTag(d, 'Raids')).toBe(d)
   })
 
+  it('sorts A–Z ignoring letter case, with numbers in number order', () => {
+    const list = ['rapi', 'Anis', 'Rei (Squad B)', 'Nikke 10', 'Nikke 2'].map((n) => make(n))
+    expect(visibleCharacters(list, 'all', 'name').map((c) => c.name)).toEqual(['Anis', 'Nikke 2', 'Nikke 10', 'rapi', 'Rei (Squad B)'])
+  })
+
   it('filters and sorts the character list', () => {
     const list = [
       make('Low', { priority: 'low', tags: ['PvP'] }),
@@ -69,9 +74,11 @@ describe('focus list', () => {
       make('High2', { priority: 'high', tags: ['Raids'] }),
     ]
     const names = (cs: Character[]) => cs.map((c) => c.name)
-    expect(names(visibleCharacters(list, 'all', 'yours'))).toEqual(['Low', 'Plain', 'High', 'Target', 'High2'])
+    expect(names(visibleCharacters(list, 'all', 'added'))).toEqual(['Low', 'Plain', 'High', 'Target', 'High2'])
+    expect(names(visibleCharacters(list, 'all', 'name'))).toEqual(['High', 'High2', 'Low', 'Plain', 'Target'])
     expect(names(visibleCharacters(list, 'all', 'priority'))).toEqual(['Target', 'High', 'High2', 'Low', 'Plain'])
-    expect(names(visibleCharacters(list, 'focus', 'yours'))).toEqual(['Low', 'High', 'Target', 'High2'])
+    expect(names(visibleCharacters(list, 'focus', 'added'))).toEqual(['Low', 'High', 'Target', 'High2'])
+    expect(list.map((c) => c.name)).toEqual(['Low', 'Plain', 'High', 'Target', 'High2']) // the saved order is untouched
     expect(names(visibleCharacters(list, { tag: 'Raids' }, 'priority'))).toEqual(['Target', 'High2'])
   })
 })
