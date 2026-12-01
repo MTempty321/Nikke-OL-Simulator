@@ -19,7 +19,7 @@ import {
 } from './income.ts'
 import { type Decision, describeStrategy, type PieceState, type Recommendation, recommend, type Strategy } from './optimize.ts'
 import type { Lines } from './roll.ts'
-import { planUnit, timeline } from './unit.ts'
+import { type PieceOptions, planUnit, timeline } from './unit.ts'
 import { thirdLineAdvice, type ThirdLineAdvice } from './thirdLine.ts'
 
 export interface PieceInput {
@@ -115,8 +115,15 @@ export interface UnitAnalysis {
     /** Days if every piece used its own pick (to show what switching saves). */
     ownDays: DaysResult
     order: { piece: PieceId; finishDay: number }[]
+    /**
+     * Just the lines: the same goals at any Phase. 'done' = every goal effect is already on the right
+     * piece. Absent when no goal asks for a Phase above 1 (then it's the same as the full estimate).
+     */
+    linesOnly?: LinesOnlyEstimate
   }
 }
+
+export type LinesOnlyEstimate = 'done' | { modules: number; customLocks: number; days: DaysResult; unluckyDays: DaysResult }
 
 /** Optional cache so re-analysing after a small edit only re-simulates the changed piece. */
 export type RecommendCache = Map<string, Recommendation>
@@ -153,20 +160,24 @@ export function analyzeUnit(inputIn: AnalyzeInput, cache?: RecommendCache, extra
   }[] = []
   // Custom Locks are weighed against modules by the income of the stage the player clears.
   const clValue = customLockValueInModules(anomalyStage(input.income.stage))
-  const pieces: PieceAnalysis[] = input.pieces.map((p): PieceAnalysis => {
-    if (p.ignored) return { piece: p.piece, status: 'ignored' }
-    const state: PieceState = { lines: p.lines, locks: p.locks }
-    const optional = input.optionalEffects ?? []
-    const key = JSON.stringify([p.goals, state, input.allowCustomLocks, optional, clValue])
+  const optional = input.optionalEffects ?? []
+  const recommendFor = (goals: GoalSlot[], state: PieceState): Recommendation => {
+    const key = JSON.stringify([goals, state, input.allowCustomLocks, optional, clValue])
     let rec = cache?.get(key)
     if (!rec) {
-      rec = recommend(p.goals, state, {
+      rec = recommend(goals, state, {
         allowCustomLocks: input.allowCustomLocks,
         customLockValue: clValue,
         optional,
       })
       cache?.set(key, rec)
     }
+    return rec
+  }
+  const pieces: PieceAnalysis[] = input.pieces.map((p): PieceAnalysis => {
+    if (p.ignored) return { piece: p.piece, status: 'ignored' }
+    const state: PieceState = { lines: p.lines, locks: p.locks }
+    const rec = recommendFor(p.goals, state)
     if (rec.status === 'impossible') return { piece: p.piece, status: 'impossible', reason: rec.reason }
     if (rec.status === 'done')
       return { piece: p.piece, status: 'done', thirdLine: thirdLineAdvice(p.goals, state, null, optional, extras.estimates) ?? undefined }
@@ -221,6 +232,7 @@ export function analyzeUnit(inputIn: AnalyzeInput, cache?: RecommendCache, extra
     const i = pieces.findIndex((x) => x.piece === p.input.piece)
     pieces[i] = { piece: p.input.piece, status: 'plan', plan }
   })
+  const linesOnly = linesOnlyEstimate(input, recommendFor)
   const own = daysToAfford(
     {
       modules: planned.reduce((s, p) => s + p.rec.best.meanModules, 0),
@@ -240,12 +252,37 @@ export function analyzeUnit(inputIn: AnalyzeInput, cache?: RecommendCache, extra
       days: unit.days,
       unluckyDays: unit.unluckyDays,
       ownDays: own,
+      ...(linesOnly && { linesOnly }),
       order: timeline(unit.picks, input.income).map((e) => ({
         piece: planned[e.piece].input.piece,
         finishDay: e.finishDay,
       })),
     },
   }
+}
+
+/**
+ * The same plan, but stopping as soon as each goal's effect is on its piece at any Phase. Players
+ * often care more about having the right lines than about their Phases.
+ */
+function linesOnlyEstimate(
+  input: AnalyzeInput,
+  recommendFor: (goals: GoalSlot[], state: PieceState) => Recommendation,
+): LinesOnlyEstimate | undefined {
+  const active = input.pieces.filter((p) => !p.ignored)
+  if (!active.some((p) => p.goals.some((g) => g.effects.length > 0 && g.minTier > 1))) return undefined
+  const recs: PieceOptions[] = []
+  for (const p of active) {
+    const rec = recommendFor(
+      p.goals.map((g) => ({ ...g, minTier: 1 })),
+      { lines: p.lines, locks: p.locks },
+    )
+    if (rec.status === 'impossible') return undefined
+    if (rec.status === 'plan') recs.push(rec)
+  }
+  if (recs.length === 0) return 'done'
+  const u = planUnit(recs, input.income)
+  return { modules: u.total.modules, customLocks: u.total.customLocks, days: u.days, unluckyDays: u.unluckyDays }
 }
 
 function countUnitGoals(input: AnalyzeInput, goals: readonly UnitLineGoal[]): UnitGoalCount[] {

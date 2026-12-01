@@ -115,10 +115,32 @@ export function UnitSummary({ analysis, busy, onPick }: { analysis: UnitAnalysis
         <p className="muted">Nothing left to roll. Add goals to a piece to plan it.</p>
       ) : (
         <>
-          <p>
-            <span className="big">{fmtDays(u.days.days)}</span> on average ({cost(u.modules, u.customLocks)}). With bad luck on every piece:{' '}
-            {fmtDays(u.unluckyDays.days)}.
-          </p>
+          {u.linesOnly && (
+            <div className="estimate">
+              <h4>Just the lines (any Phase)</h4>
+              {u.linesOnly === 'done' ? (
+                <p>Done ✓ Every goal effect is already on its piece; what's left is raising Phases.</p>
+              ) : (
+                <p>
+                  <span className="big">{fmtDays(u.linesOnly.days.days)}</span> on average (
+                  {cost(u.linesOnly.modules, u.linesOnly.customLocks)}). With bad luck on every piece:{' '}
+                  {fmtDays(u.linesOnly.unluckyDays.days)}.
+                </p>
+              )}
+            </div>
+          )}
+          <div className="estimate">
+            {u.linesOnly && <h4>Lines and Phases (everything done)</h4>}
+            <p>
+              <span className="big">{fmtDays(u.days.days)}</span> on average ({cost(u.modules, u.customLocks)}). With bad luck on every
+              piece: {fmtDays(u.unluckyDays.days)}.
+            </p>
+          </div>
+          {u.linesOnly && (
+            <p className="muted small">
+              Both follow the same plan. "Just the lines" stops once each goal's effect is on its piece, whatever its Phase.
+            </p>
+          )}
           {u.ownDays.days - u.days.days >= 1 && (
             <p className="muted">Using some Custom Locks saves about {Math.round(u.ownDays.days - u.days.days)} days.</p>
           )}
