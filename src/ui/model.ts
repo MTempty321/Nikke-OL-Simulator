@@ -29,7 +29,7 @@ export interface Character {
   niceToHave?: EffectId[]
   /**
    * "Just the lines" mode: plan, simulate and estimate as if every goal said "any Phase" (the Phases
-   * set stay saved for when it's turned off). Total-value goals keep their Phases.
+   * set stay saved for when it's turned off). % total goals count their lines only, too.
    */
   linesOnly?: boolean
   /** How much the player cares about building her now; missing = not a focus. */

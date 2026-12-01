@@ -187,7 +187,9 @@ export default function App() {
   const piecePlan = pieceAnalysis?.status === 'plan' ? pieceAnalysis.plan : undefined
   const split = analysis.result?.split
   // With character goals on, each piece's goals come from the split (null while it's being worked out).
-  const autoGoals = character?.unitGoals?.enabled ? (split?.status === 'ok' ? (split.best.goals[pieceId] ?? []) : null) : undefined
+  const splitGoals = character?.unitGoals?.enabled ? (split?.status === 'ok' ? (split.best.goals[pieceId] ?? []) : null) : undefined
+  // "Just the lines": the editor and Simulator show the same any-Phase goals the plan uses.
+  const autoGoals = character?.linesOnly && splitGoals ? anyPhase(splitGoals) : splitGoals
   // The Simulator advises on the same goals the plan uses ("Just the lines" = any Phase).
   const ownGoals = character && (character.linesOnly ? anyPhase(character.pieces[pieceId].goals) : character.pieces[pieceId].goals)
   const simPiece = character && { ...character.pieces[pieceId], goals: autoGoals !== undefined ? (autoGoals ?? []) : ownGoals! }
@@ -402,7 +404,7 @@ export default function App() {
                 <p className="hint aim-hint">
                   Just the lines: the plan, Simulator and estimates stop once each goal's effect is on its piece, at any Phase. When two
                   rolls are otherwise equal, the higher Phase still wins. Your Min Phase settings are kept for when you switch back
-                  {character.unitGoals?.enabled ? ' (total-value goals keep their Phases)' : ''}.
+                  {character.unitGoals?.enabled ? ' (% total goals count their lines only)' : ''}.
                 </p>
               )}
               {view === 'planner' && (

@@ -38,6 +38,11 @@ export interface AnalyzeInput {
   optionalEffects?: EffectId[]
   /** Character-level line goals. When set, they replace the pieces' own goals. */
   unitGoals?: UnitLineGoal[]
+  /**
+   * "Just the lines": after the goals are split across pieces, every piece goal counts at any Phase
+   * (% total goals included). Same split as the full plan, so it matches the "just the lines" estimate.
+   */
+  linesOnly?: boolean
 }
 
 export interface AnalyzeExtras {
@@ -153,6 +158,7 @@ export function analyzeUnit(inputIn: AnalyzeInput, cache?: RecommendCache, extra
       }
     }
   }
+  if (input.linesOnly) input = { ...input, pieces: input.pieces.map((p) => ({ ...p, goals: anyPhase(p.goals) })) }
   const planned: {
     input: PieceInput
     state: PieceState
@@ -273,10 +279,7 @@ function linesOnlyEstimate(
   if (!active.some((p) => p.goals.some((g) => g.effects.length > 0 && g.minTier > 1))) return undefined
   const recs: PieceOptions[] = []
   for (const p of active) {
-    const rec = recommendFor(
-      p.goals.map((g) => ({ ...g, minTier: 1 })),
-      { lines: p.lines, locks: p.locks },
-    )
+    const rec = recommendFor(anyPhase(p.goals), { lines: p.lines, locks: p.locks })
     if (rec.status === 'impossible') return undefined
     if (rec.status === 'plan') recs.push(rec)
   }
@@ -284,6 +287,9 @@ function linesOnlyEstimate(
   const u = planUnit(recs, input.income)
   return { modules: u.total.modules, customLocks: u.total.customLocks, days: u.days, unluckyDays: u.unluckyDays }
 }
+
+/** The same goals at any Phase. */
+export const anyPhase = (goals: readonly GoalSlot[]): GoalSlot[] => goals.map((g) => ({ ...g, minTier: 1 }))
 
 function countUnitGoals(input: AnalyzeInput, goals: readonly UnitLineGoal[]): UnitGoalCount[] {
   const active = input.pieces.filter((p) => !p.ignored)

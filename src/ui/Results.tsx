@@ -119,6 +119,8 @@ export function UnitSummary({
 }) {
   if (!analysis) return null
   const u = analysis.unit
+  // Two estimates only when aiming for lines and Phases; "Just the lines" mode shows just its own.
+  const linesEst = linesMode ? undefined : u?.linesOnly
   return (
     <section className={`card summary${busy ? ' stale' : ''}`} aria-label="Whole character">
       <h3>Whole character</h3>
@@ -126,29 +128,28 @@ export function UnitSummary({
         <p className="muted">Nothing left to roll. Add goals to a piece to plan it.</p>
       ) : (
         <>
-          {u.linesOnly && (
+          {linesEst && (
             <div className="estimate">
               <h4>Just the lines (any Phase)</h4>
-              {u.linesOnly === 'done' ? (
+              {linesEst === 'done' ? (
                 <p>Done ✓ Every goal effect is already on its piece; what's left is raising Phases.</p>
               ) : (
                 <p>
-                  <span className="big">{fmtDays(u.linesOnly.days.days)}</span> on average (
-                  {cost(u.linesOnly.modules, u.linesOnly.customLocks)}). With bad luck on every piece:{' '}
-                  {fmtDays(u.linesOnly.unluckyDays.days)}.
+                  <span className="big">{fmtDays(linesEst.days.days)}</span> on average ({cost(linesEst.modules, linesEst.customLocks)}).
+                  With bad luck on every piece: {fmtDays(linesEst.unluckyDays.days)}.
                 </p>
               )}
             </div>
           )}
           <div className="estimate">
-            {u.linesOnly && <h4>Lines and Phases (everything done)</h4>}
-            {linesMode && !u.linesOnly && <h4>Just the lines (any Phase)</h4>}
+            {linesEst && <h4>Lines and Phases (everything done)</h4>}
+            {linesMode && <h4>Just the lines (any Phase)</h4>}
             <p>
               <span className="big">{fmtDays(u.days.days)}</span> on average ({cost(u.modules, u.customLocks)}). With bad luck on every
               piece: {fmtDays(u.unluckyDays.days)}.
             </p>
           </div>
-          {u.linesOnly && (
+          {linesEst && (
             <p className="muted small">
               Both use the same split of lines across pieces. "Just the lines" counts the cheapest way to get each goal's effect onto its
               piece, whatever its Phase. "Aim for: Just the lines" at the top plans for that.
