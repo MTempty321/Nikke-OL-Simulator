@@ -940,3 +940,24 @@ details.help > summary {
 .focus .hint {
   margin: 0;
 }
+
+/* ---------- Aim for: Lines and Phases / Just the lines ---------- */
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.mode-row .view-switch {
+  margin-bottom: 0;
+}
+.seg.aim {
+  align-items: center;
+}
+.seg.aim > span {
+  padding: 0 10px;
+}
+.aim-hint {
+  margin: 0 0 10px;
+}

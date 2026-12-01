@@ -105,7 +105,18 @@ export function PiecePlanCard({
 }
 
 /** Totals, days and suggested order for the whole character. */
-export function UnitSummary({ analysis, busy, onPick }: { analysis: UnitAnalysis | null; busy: boolean; onPick: (piece: string) => void }) {
+export function UnitSummary({
+  analysis,
+  busy,
+  onPick,
+  linesMode,
+}: {
+  analysis: UnitAnalysis | null
+  busy: boolean
+  onPick: (piece: string) => void
+  /** The character is set to "Aim for: Just the lines". */
+  linesMode?: boolean
+}) {
   if (!analysis) return null
   const u = analysis.unit
   return (
@@ -131,6 +142,7 @@ export function UnitSummary({ analysis, busy, onPick }: { analysis: UnitAnalysis
           )}
           <div className="estimate">
             {u.linesOnly && <h4>Lines and Phases (everything done)</h4>}
+            {linesMode && !u.linesOnly && <h4>Just the lines (any Phase)</h4>}
             <p>
               <span className="big">{fmtDays(u.days.days)}</span> on average ({cost(u.modules, u.customLocks)}). With bad luck on every
               piece: {fmtDays(u.unluckyDays.days)}.
@@ -138,7 +150,8 @@ export function UnitSummary({ analysis, busy, onPick }: { analysis: UnitAnalysis
           </div>
           {u.linesOnly && (
             <p className="muted small">
-              Both follow the same plan. "Just the lines" stops once each goal's effect is on its piece, whatever its Phase.
+              Both use the same split of lines across pieces. "Just the lines" counts the cheapest way to get each goal's effect onto its
+              piece, whatever its Phase. "Aim for: Just the lines" at the top plans for that.
             </p>
           )}
           {u.ownDays.days - u.days.days >= 1 && (

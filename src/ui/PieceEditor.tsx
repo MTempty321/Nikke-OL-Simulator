@@ -12,12 +12,14 @@ interface Props {
   onChange: (p: PieceData) => void
   /** Goals set by the character goals (null while being worked out); undefined = the piece's own goals. */
   autoGoals?: GoalSlot[] | null
+  /** "Aim for: Just the lines" is on: Min Phase is kept but not aimed for. */
+  linesOnly?: boolean
 }
 
 const goalLabel = (g: GoalSlot) => g.effects.map((e) => EFFECTS[e].short).join(' or ') + (g.minTier > 1 ? ` (Phase ${g.minTier}+)` : '')
 
 /** Current lines, permanent locks and goals for one gear piece. */
-export function PieceEditor({ pieceName, piece, onChange, autoGoals }: Props) {
+export function PieceEditor({ pieceName, piece, onChange, autoGoals, linesOnly }: Props) {
   const setLine = (i: number, effect: EffectId | '', tier?: number) => {
     const lines = [...piece.lines]
     const locks = [...piece.locks]
@@ -127,6 +129,9 @@ export function PieceEditor({ pieceName, piece, onChange, autoGoals }: Props) {
             </div>
           ) : (
             <>
+              {linesOnly && (
+                <p className="hint">Aiming for just the lines: Min Phase is kept for later, but the plan doesn't aim for it.</p>
+              )}
               <div className="goals">
                 {piece.goals.map((g, i) => (
                   <div className="goal" key={i}>

@@ -27,6 +27,11 @@ export interface Character {
   unitGoals?: UnitGoals
   /** Nice-to-have effects (filler lines): kept when they show up, never locked or paid for. */
   niceToHave?: EffectId[]
+  /**
+   * "Just the lines" mode: plan, simulate and estimate as if every goal said "any Phase" (the Phases
+   * set stay saved for when it's turned off). Total-value goals keep their Phases.
+   */
+  linesOnly?: boolean
   /** How much the player cares about building her now; missing = not a focus. */
   priority?: Priority
   /** Groups she's built for: Raids, Campaign, PvP or the player's own ("Shotgun team"). */

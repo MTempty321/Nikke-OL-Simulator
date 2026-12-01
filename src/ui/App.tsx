@@ -22,7 +22,7 @@ import {
   toggleTag,
   visibleCharacters,
 } from './focus.ts'
-import { useAnalysis } from './useAnalysis.ts'
+import { anyPhase, useAnalysis } from './useAnalysis.ts'
 import { LineTotalsCard } from './LineTotalsCard.tsx'
 import { InventoryCard } from './InventoryCard.tsx'
 import { makeSample, withoutSample } from './tour/sample.ts'
@@ -188,8 +188,9 @@ export default function App() {
   const split = analysis.result?.split
   // With character goals on, each piece's goals come from the split (null while it's being worked out).
   const autoGoals = character?.unitGoals?.enabled ? (split?.status === 'ok' ? (split.best.goals[pieceId] ?? []) : null) : undefined
-  const simPiece =
-    character && autoGoals !== undefined ? { ...character.pieces[pieceId], goals: autoGoals ?? [] } : character?.pieces[pieceId]
+  // The Simulator advises on the same goals the plan uses ("Just the lines" = any Phase).
+  const ownGoals = character && (character.linesOnly ? anyPhase(character.pieces[pieceId].goals) : character.pieces[pieceId].goals)
+  const simPiece = character && { ...character.pieces[pieceId], goals: autoGoals !== undefined ? (autoGoals ?? []) : ownGoals! }
   const pieceStatus = (p: PieceId) => analysis.result?.pieces.find((x) => x.piece === p)?.status
 
   // ---------- Focus list ----------
@@ -356,24 +357,54 @@ export default function App() {
                 }
                 onRemoveTag={(t) => setData((d) => removeTag(d, t))}
               />
-              <div className="seg view-switch" role="tablist" aria-label="View">
-                <button
-                  role="tab"
-                  aria-selected={view === 'planner'}
-                  className={view === 'planner' ? 'on' : ''}
-                  onClick={() => setView('planner')}
-                >
-                  Planner
-                </button>
-                <button
-                  role="tab"
-                  aria-selected={view === 'simulator'}
-                  className={view === 'simulator' ? 'on' : ''}
-                  onClick={() => setView('simulator')}
-                >
-                  Simulator
-                </button>
+              <div className="mode-row">
+                <div className="seg view-switch" role="tablist" aria-label="View">
+                  <button
+                    role="tab"
+                    aria-selected={view === 'planner'}
+                    className={view === 'planner' ? 'on' : ''}
+                    onClick={() => setView('planner')}
+                  >
+                    Planner
+                  </button>
+                  <button
+                    role="tab"
+                    aria-selected={view === 'simulator'}
+                    className={view === 'simulator' ? 'on' : ''}
+                    onClick={() => setView('simulator')}
+                  >
+                    Simulator
+                  </button>
+                </div>
+                <div className="seg aim" role="radiogroup" aria-label="Aim for">
+                  <span className="muted small">Aim for</span>
+                  <button
+                    role="radio"
+                    aria-checked={!character.linesOnly}
+                    className={!character.linesOnly ? 'on' : ''}
+                    onClick={() => updateCharacter({ ...character, linesOnly: undefined })}
+                    title="Plan until every goal line is there at its minimum Phase"
+                  >
+                    Lines and Phases
+                  </button>
+                  <button
+                    role="radio"
+                    aria-checked={!!character.linesOnly}
+                    className={character.linesOnly ? 'on' : ''}
+                    onClick={() => updateCharacter({ ...character, linesOnly: true })}
+                    title="Plan until every goal effect is there at any Phase; higher Phases still win ties"
+                  >
+                    Just the lines
+                  </button>
+                </div>
               </div>
+              {character.linesOnly && (
+                <p className="hint aim-hint">
+                  Just the lines: the plan, Simulator and estimates stop once each goal's effect is on its piece, at any Phase. When two
+                  rolls are otherwise equal, the higher Phase still wins. Your Min Phase settings are kept for when you switch back
+                  {character.unitGoals?.enabled ? ' (total-value goals keep their Phases)' : ''}.
+                </p>
+              )}
               {view === 'planner' && (
                 <div className="unit-row">
                   <UnitGoalsCard
@@ -386,7 +417,12 @@ export default function App() {
                   />
                   <div className="unit-side">
                     {analysis.result ? (
-                      <UnitSummary analysis={analysis.result} busy={analysis.busy} onPick={(p) => setPieceId(p as PieceId)} />
+                      <UnitSummary
+                        analysis={analysis.result}
+                        busy={analysis.busy}
+                        onPick={(p) => setPieceId(p as PieceId)}
+                        linesMode={character.linesOnly}
+                      />
                     ) : (
                       <section className="card muted">{analysis.busy ? 'Calculating the whole character…' : ''}</section>
                     )}
@@ -430,6 +466,7 @@ export default function App() {
                       piece={character.pieces[pieceId]}
                       onChange={updatePiece}
                       autoGoals={autoGoals}
+                      linesOnly={character.linesOnly}
                     />
                     <InventoryCard
                       settings={data.settings}

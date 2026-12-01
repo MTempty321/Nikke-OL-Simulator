@@ -2,19 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import { PIECES } from '../data/rules.ts'
 import type { AnalyzeInput, UnitAnalysis } from '../engine/analyze.ts'
 import type { LockKinds } from '../engine/cost.ts'
+import type { GoalSlot } from '../engine/goals.ts'
 import type { Lines } from '../engine/roll.ts'
 import type { WorkerRequest, WorkerResponse } from './engine.worker.ts'
 import type { Character, Settings } from './model.ts'
+
+/** "Just the lines": the same goals at any Phase. */
+export const anyPhase = (goals: readonly GoalSlot[]): GoalSlot[] => goals.map((g) => ({ ...g, minTier: 1 }))
 
 export function toAnalyzeInput(c: Character, settings: Settings): AnalyzeInput {
   return {
     pieces: PIECES.map((p) => {
       const d = c.pieces[p]
-      return { piece: p, lines: d.lines as unknown as Lines, locks: d.locks as unknown as LockKinds, goals: d.goals, ignored: d.ignored }
+      return {
+        piece: p,
+        lines: d.lines as unknown as Lines,
+        locks: d.locks as unknown as LockKinds,
+        goals: c.linesOnly ? anyPhase(d.goals) : d.goals,
+        ignored: d.ignored,
+      }
     }),
     income: settings.income,
     allowCustomLocks: settings.allowCustomLocks,
-    ...(c.unitGoals?.enabled && { unitGoals: c.unitGoals.lines }),
+    ...(c.unitGoals?.enabled && {
+      // Total-value goals are about the % itself, so they keep their Phases.
+      unitGoals: c.linesOnly ? c.unitGoals.lines.map((l) => (l.total ? l : { ...l, minTier: 1 })) : c.unitGoals.lines,
+    }),
     ...(c.niceToHave?.length && { optionalEffects: c.niceToHave }),
   }
 }

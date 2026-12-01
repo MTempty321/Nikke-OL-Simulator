@@ -90,6 +90,7 @@ function cleanCharacter(x: unknown): Character | null {
       unitGoals: cleanUnitGoals(x.unitGoals),
     }),
     ...(Array.isArray(x.niceToHave) && { niceToHave: [...new Set(x.niceToHave.filter(isEffect))] }),
+    ...(x.linesOnly === true && { linesOnly: true }),
     ...cleanFocus(x),
   }
 }
